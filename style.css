@@ -385,6 +385,64 @@ a { color: var(--accent); }
 .modal-close:hover { background: rgba(255, 255, 255, .22); color: var(--text); }
 .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; padding-right: 28px; }
 
+/* ---------- 逐年历史图表模态 ---------- */
+.hm-box { width: min(560px, 92vw); }
+.hm-sub { margin: -6px 0 0; }
+.hm-stat { margin: 10px 0 2px; font-size: 15px; font-weight: 600; }
+.hm-toggle {
+  float: right;
+  margin: 0 0 6px 8px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.hm-toggle:hover { background: rgba(255, 255, 255, .14); color: var(--text); }
+.hm-legend {
+  display: flex; justify-content: center; gap: 16px;
+  margin: 8px 0 0; font-size: 12px; color: var(--muted);
+}
+.wm-legend { margin: 12px 0 0 6px; }   /* 风力模态：压住 pm-sub 的下边距节奏 */
+.hm-k {
+  display: inline-block; width: 10px; height: 3px; border-radius: 2px;
+  margin-right: 5px; vertical-align: middle;
+}
+.hm-svg { width: 440px; max-width: 100%; height: auto; display: block; margin: 8px auto 0; overflow: visible; }
+.hm-svg:focus { outline: none; }
+.hm-svg:focus-visible { outline: 2px solid rgba(167, 139, 250, .6); outline-offset: 4px; border-radius: 8px; }
+.hmv-lab { font-size: 11px; fill: rgba(245, 247, 250, .45); }
+.hmv-val { font-size: 11px; font-weight: 600; fill: rgba(224, 233, 255, .92); }
+.hmv-snow { font-size: 10px; fill: rgba(230, 240, 255, .8); }
+.hm-bar { transition: filter .12s; }
+.hm-bar.hv { filter: brightness(1.5); }
+.hm-info { margin: 8px 0 0; font-size: 13px; min-height: 18px; text-align: center; }
+.hm-info b { font-weight: 700; color: var(--text); }
+.hm-info .hm-k { width: 8px; margin-right: 4px; }
+.hm-tablewrap {
+  max-height: 300px; overflow: auto; margin-top: 12px;
+  border: 1px solid rgba(255, 255, 255, .10); border-radius: 10px;
+}
+.hm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.hm-table th, .hm-table td { padding: 5px 10px; text-align: right; }
+.hm-table th:first-child, .hm-table td:first-child { text-align: left; }
+.hm-table th {
+  position: sticky; top: 0;
+  background: rgba(31, 45, 56, .97);
+  color: var(--muted); font-weight: 500;
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+.hm-table tbody tr { border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.hm-table tbody tr:hover { background: rgba(255, 255, 255, .04); }
+.hm-note { margin: 12px 0 0; }
+.extreme-card.ext-ready { cursor: pointer; }
+.extreme-card.ext-ready:hover { border-color: rgba(255, 255, 255, .18); }
+.extreme-card:focus { outline: none; }
+.extreme-card:focus-visible { outline: 2px solid rgba(167, 139, 250, .6); outline-offset: 3px; }
+
 .pm-now { display: flex; align-items: baseline; gap: 10px; }
 .pm-cur { font-size: 34px; font-weight: 700; }
 .pm-cur small { font-size: 14px; font-weight: 400; color: var(--muted); }

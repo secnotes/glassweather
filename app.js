@@ -202,10 +202,51 @@ const I18N = {
     'aqi-modal-note': '各污染物浓度来自 CAMS 大气模型估算，为即时值；中文模式 AQI 按 HJ 633-2012 插值计算，英文模式为 US AQI。',
     'aqi-modal-close': '关闭',
     'aqi-err': '获取失败',
+    'w-modal-title': '风力详情',
+    'w-modal-48h': '过去 24 小时与未来 24 小时',
+    'w-modal-gust': '阵风',
+    'w-modal-speed': '风速',
+    'w-modal-dir': '风向',
+    'w-modal-dir-24h': '24 小时风向分布',
+    'w-modal-calm': '静风',
+    'w-modal-hint': '悬停曲线查看逐小时风速、阵风与风向',
+    'w-modal-max24': '（48 小时内最大）',
+    'w-modal-note': '风速/阵风来自 Open-Meteo 10 米高度模型估算；罗盘显示过去 24 小时每小时的来向分布（扇区越亮占比越高）。阵风为小时极大值，可能短时超出图中值；曲线为整点均值。',
+    'w-modal-close': '关闭',
+    'h-modal-title': '湿度详情',
+    'h-modal-48h': '过去 24 小时与未来 24 小时',
+    'h-modal-dew': '露点',
+    'h-modal-dew-hint': '悬停曲线查看逐小时湿度、露点与能见度',
+    'h-modal-vis': '能见度',
+    'h-modal-vis-24': '能见度（小时值）',
+    'h-modal-vis-km': 'km',
+    'h-modal-stat': '24 小时统计',
+    'h-modal-max': '最高',
+    'h-modal-min': '最低',
+    'h-modal-avg': '平均',
+    'h-modal-dewspread': '露点差',
+    'h-modal-note': '湿度为 2 米高度相对湿度（Open-Meteo 模型估算）；能见度与露点同源。露点 = 空气冷却到饱和的温度：露点与气温接近时湿度高、体感闷；差值大则干燥。露点 ≥ 24 °C 闷热，≥ 20 °C 潮湿，< 10 °C 干燥。',
+    'h-modal-close': '关闭',
     'weather-err': '天气数据加载失败：',
     'history-err': '历史数据加载失败：',
     'net-err': '网络错误，请检查连接',
     'ext-loading': '正在拉取过去 30 年今日历史数据，约需 10-15 秒，之后缓存 30 天…',
+    'hm-title-precip': '逐年当日降水',
+    'hm-title-temp': '逐年当日温度',
+    'hm-per-year': '每年这一天',
+    'hm-rain': '降水',
+    'hm-snow': '降雪',
+    'hm-high': '最高',
+    'hm-low': '最低',
+    'hm-years-wet': '年有降水',
+    'hm-hottest': '最热',
+    'hm-coldest': '最冷',
+    'hm-chart': '图表',
+    'hm-table': '表格',
+    'hm-close': '关闭',
+    'hm-no-value': '缺测',
+    'year-hm': '年份',
+    'hm-note': '每年这一天的历史记录；数据来自 Open-Meteo 归档（ERA5 再分析），个别年份可能缺测。',
     'loc-btn': '定位',
     'loc-mylocation': '当前位置',
     'loc-fail': '定位失败，已显示北京天气',
@@ -271,6 +312,22 @@ const I18N = {
     'ext-rain-sub': 'days with rain',
     'ext-snow-sub': 'days with snow',
     'ext-onthisdate': 'on this date, past 30 years',
+    'hm-title-precip': 'Precipitation on This Date, by Year',
+    'hm-title-temp': 'Temperature on This Date, by Year',
+    'hm-per-year': 'this date each year',
+    'hm-rain': 'Rain',
+    'hm-snow': 'Snow',
+    'hm-high': 'High',
+    'hm-low': 'Low',
+    'hm-years-wet': 'years with precipitation',
+    'hm-hottest': 'Hottest',
+    'hm-coldest': 'Coldest',
+    'hm-chart': 'Chart',
+    'hm-table': 'Table',
+    'hm-close': 'Close',
+    'hm-no-value': 'no data',
+    'year-hm': 'Year',
+    'hm-note': 'Historical records for this date each year; data from the Open-Meteo archive (ERA5 reanalysis), with occasional gaps.',
     'year-suffix': '',
     'no-data': 'No data',
     'feels-like': 'Feels',
@@ -307,6 +364,31 @@ const I18N = {
     'aqi-modal-note': 'Concentrations are CAMS model estimates (instantaneous). Chinese mode computes AQI per HJ 633-2012; English mode shows US AQI.',
     'aqi-modal-close': 'Close',
     'aqi-err': 'Failed',
+    'w-modal-title': 'Wind Details',
+    'w-modal-48h': 'Past 24 Hours & Next 24 Hours',
+    'w-modal-gust': 'Gusts',
+    'w-modal-speed': 'Speed',
+    'w-modal-dir': 'Direction',
+    'w-modal-dir-24h': '24h Wind Direction Distribution',
+    'w-modal-calm': 'Calm',
+    'w-modal-hint': 'Hover the curve for hourly wind speed, gusts and direction',
+    'w-modal-max24': ' (max over 48h)',
+    'w-modal-note': 'Speed/gusts are Open-Meteo 10 m model estimates; the rose shows the distribution of hourly origins over the past 24 hours (brighter sector = more hours). Gusts are hourly maxima and may briefly exceed the curve; the curve shows hourly means.',
+    'w-modal-close': 'Close',
+    'h-modal-title': 'Humidity Details',
+    'h-modal-48h': 'Past 24 Hours & Next 24 Hours',
+    'h-modal-dew': 'Dew point',
+    'h-modal-dew-hint': 'Hover the curve for hourly humidity, dew point and visibility',
+    'h-modal-vis': 'Visibility',
+    'h-modal-vis-24': 'Visibility (hourly)',
+    'h-modal-vis-km': 'km',
+    'h-modal-stat': '24h Stats',
+    'h-modal-max': 'Max',
+    'h-modal-min': 'Min',
+    'h-modal-avg': 'Avg',
+    'h-modal-dewspread': 'Dew spread',
+    'h-modal-note': 'Humidity is 2 m relative humidity (Open-Meteo model estimate); visibility and dew point from the same source. Dew point = the temperature air cools to saturation: close to the air temperature means humid and muggy; a large spread means dry. Dew point ≥ 24 °C muggy, ≥ 20 °C humid, < 10 °C dry.',
+    'h-modal-close': 'Close',
     'weather-err': 'Failed to load weather: ',
     'history-err': 'Failed to load history: ',
     'net-err': 'Network error, check connection',
@@ -476,14 +558,14 @@ function fullName(r, lang) {
 
 /* ---------- 实时天气 + 7 天预报 ---------- */
 async function loadWeather(lat, lon) {
-  const key = `${CACHE_PREFIX}weather4:${roundCoord(lat)},${roundCoord(lon)}`;
+  const key = `${CACHE_PREFIX}weather6:${roundCoord(lat)},${roundCoord(lon)}`;   // v6: hourly 再增湿度/能见度/露点（湿度详情卡用）
   const cached = cacheGet(key, FORECAST_TTL);
   if (cached) return cached;
   const params = new URLSearchParams({
     latitude: lat, longitude: lon, timezone: 'auto', forecast_days: '7',
     past_hours: '24',
     current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m,surface_pressure,uv_index',
-    hourly: 'surface_pressure,uv_index',
+    hourly: 'surface_pressure,uv_index,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,visibility,dew_point_2m',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max',
   });
   const data = await fetch(`${FORECAST_URL}?${params}`).then(r => r.json());
@@ -1509,6 +1591,320 @@ function openUvModal() {
     });
   }
 }
+/* ---------- 风力详情模态：48h 风速曲线（过去 24h 实线 + 未来 24h 虚线）+ 阵风包络 + 24h 风向分布罗盘 ---------- */
+/* 图表系列色（对模态表面 #1f2d38 已过六项检查）：风速 #38bdf8 图表上用压暗档 #0e9fe6（亮度带内）、
+   阵风橙 #f47230 同表双系列相邻过 CVD 检查；风向罗盘用饱和度低一档的青蓝。 */
+const WIND_CHART = { speed: '#0e9fe6', gust: '#f47230' };
+function openWindModal() {
+  const w = lastCtx.weather;
+  if (!w || !w.hourly || !w.hourly.time) return;
+  const h = w.hourly, c = w.current;
+  const times = h.time, spd = h.wind_speed_10m || [], dir = h.wind_direction_10m || [], gust = h.wind_gusts_10m || [];
+  if (!spd.length) return;
+
+  closeModal();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.addEventListener('click', closeModal);
+
+  // ---- 时间窗：过去 24h + 未来 24h（loadWeather 请求即为此形状，取整 48+ 点兜底）----
+  const nowIso = c.time || '';
+  let lastIdx = -1;   // <= 当前的最后整点
+  for (let i = 0; i < times.length; i++) if (times[i] <= nowIso) lastIdx = i;
+  const from = Math.max(0, lastIdx - 23);
+  const to = Math.min(times.length - 1, from + 47);
+  const xsIdx = [];
+  for (let i = from; i <= to; i++) xsIdx.push(i);
+  const n = xsIdx.length;
+
+  // ---- 曲线几何（复用气压详情 300×150 的交互思路）----
+  const W = 300, H = 160, padX = 34, padY = 10, axisH = 18;
+  const plotW = W - padX - 10, plotH = H - padY - axisH;
+  const allV = xsIdx.map(i => [spd[i], gust[i]].filter(v => v != null)).flat();
+  let maxV = allV.length ? Math.max(...allV) : 10;
+  const st = Math.max(1, Math.pow(10, Math.floor(Math.log10(maxV))));
+  const axisTop = Math.ceil((maxV * 1.08) / st) * st;   // 顶格留 ~8% 呼吸
+  maxV = axisTop;
+  const xs = k => padX + plotW * (k / Math.max(n - 1, 1));
+  const ys = v => padY + plotH * (1 - Math.min(v, maxV) / maxV);
+
+  // 历史段（实线）与未来段（虚线）：now 在 lastIdx，之后为预报
+  const histK = xsIdx.filter(i => i <= lastIdx);
+  const futK = xsIdx.filter(i => i > lastIdx);
+  const pathOf = (arr, { dashed }) => {
+    if (arr.length < 2) return '';
+    const d = arr.map((i, k) => (k ? ' L ' : 'M ') + xs(xsIdx.indexOf(i)).toFixed(1) + ' ' + ys(spd[i] ?? 0).toFixed(1)).join('');
+    return `<path d="${d}" fill="none" stroke="${WIND_CHART.speed}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dashed ? ' stroke-dasharray="4 3" opacity=".7"' : ''}/>`;
+  };
+  // 阵风包络（细淡填充 + 顶线）：过去/未来一体，读作「每小时阵风上限」
+  const gustTop = xsIdx.map(i => gust[i]).filter(v => v != null);
+  let gustArea = '', gustLine = '';
+  if (gustTop.length > 1) {
+    const pts = xsIdx.map((i, k) => gust[i] == null ? null : { x: xs(k), y: ys(gust[i]) }).filter(Boolean);
+    if (pts.length > 1) {
+      const d = pts.map((p, k) => (k ? ' L ' : 'M ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('');
+      gustLine = `<path d="${d}" fill="none" stroke="${WIND_CHART.gust}" stroke-width="1.4" opacity=".8" stroke-linejoin="round"/>`;
+      gustArea = `<path d="${d} L ${pts[pts.length - 1].x.toFixed(1)} ${(padY + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padY + plotH).toFixed(1)} Z" fill="${WIND_CHART.gust}" opacity=".08"/>`;
+    }
+  }
+
+  // 网格 + y 刻度（km/h）
+  let grid = '';
+  const step = axisTop > 40 ? 20 : axisTop > 20 ? 10 : axisTop > 10 ? 5 : 2;
+  for (let v = 0; v <= axisTop; v += step) {
+    const y = ys(v);
+    grid += `<line x1="${padX}" y1="${y.toFixed(1)}" x2="${W - 10}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>` +
+      `<text x="${padX - 6}" y="${(y + 3.5).toFixed(1)}" class="ptrend-lab" text-anchor="end">${v}</text>`;
+  }
+  // x 刻度：-24h / now / +24h（对齐实际整点索引）
+  const lab = (x, txt) => `<text x="${x.toFixed(1)}" y="${H - 4}" class="ptrend-lab" text-anchor="middle">${txt}</text>`;
+  const timeLabs = lab(xs(0), '-24h') + (lastIdx >= from ? lab(xs(xsIdx.indexOf(lastIdx)), t('p-now')) : '') + lab(xs(n - 1), '+24h');
+  // now 分界线
+  const nowX = lastIdx >= from && lastIdx <= to ? xs(xsIdx.indexOf(lastIdx)) : null;
+  const nowLine = nowX != null ? `<line x1="${nowX.toFixed(1)}" y1="${padY}" x2="${nowX.toFixed(1)}" y2="${padY + plotH}" stroke="rgba(255,255,255,.22)" stroke-width="1"/>` : '';
+
+  // 指针交互层
+  const cursor =
+    `<g class="pc-cursor" style="display:none">` +
+    `<line x1="0" y1="${padY}" x2="0" y2="${padY + plotH}" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-dasharray="2 2"/>` +
+    `<circle cx="0" cy="0" r="3.4" fill="#fff" stroke="${WIND_CHART.speed}" stroke-width="1.6"/></g>` +
+    `<rect class="pc-hit" x="${padX - 4}" y="0" width="${W - padX - 6}" height="${H - axisH + 2}" fill="transparent" style="cursor:crosshair"/>`;
+
+  const svgStr =
+    `<svg viewBox="0 0 ${W} ${H}" class="ptrend-svg ptrend-detail" id="wm-chart" aria-hidden="true">` +
+    grid + gustArea + pathOf(histK, {}) + pathOf(futK, { dashed: true }) + gustLine + nowLine +
+    (nowX != null && c.wind_speed_10m != null
+      ? `<circle cx="${nowX.toFixed(1)}" cy="${ys(c.wind_speed_10m).toFixed(1)}" r="2.8" fill="#fff" stroke="${WIND_CHART.speed}" stroke-width="1.4"/>` : '') +
+    timeLabs + cursor + `</svg>`;
+
+  // ---- 24h 风向分布罗盘（过去 24h 每小时来向按 8 方位计数，扇形弧长占比）----
+  // 标题不走 SVG 内文字（曾与底部方位标签 S 重叠），由外层 <h4> 承担
+  const dirsPast = xsIdx.filter(i => i <= lastIdx).map(i => dir[i]).filter(v => v != null);
+  const DIRS8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const cnt = new Array(8).fill(0);
+  for (const d of dirsPast) cnt[Math.round(((d % 360) / 45)) % 8]++;
+  const total = dirsPast.length || 1;
+  const cx = 150, cy = 68, r = 48;   // 标注在 r+11：N 顶 3.5 / S 底 133.5，均留边
+  let rose = '';
+  DIRS8.forEach((nm, k) => {
+    const a0 = k * 45 - 90 - 22.5, a1 = a0 + 45;   // 每扇区 45°，中心对准方位角
+    if (cnt[k] > 0) {
+      const frac = cnt[k] / total;
+      const p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+      rose += `<path d="M ${cx} ${cy} L ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} A ${r} ${r} 0 0 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Z" fill="${WIND_CHART.speed}" opacity="${(0.25 + 0.55 * frac).toFixed(2)}"/>`;
+      if (cnt[k] / total >= 0.25) {   // 只标注主导方位（选择性标注）
+        const mid = polar(cx, cy, r + 11, k * 45 - 90);
+        rose += `<text x="${mid.x.toFixed(1)}" y="${(mid.y + 3.5).toFixed(1)}" class="ptrend-lab" text-anchor="middle">${nm}</text>`;
+      }
+    }
+  });
+  const roseSvg =
+    `<svg viewBox="0 0 300 140" class="ptrend-svg ptrend-detail" aria-hidden="true">` +
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1"/>` +
+    rose +
+    `<circle cx="${cx}" cy="${cy}" r="2.5" fill="rgba(255,255,255,.5)"/>` +
+    `</svg>`;
+
+  // ---- 统计行 ----
+  const f1 = v => v == null ? '--' : v.toFixed(1);
+  const gustMax = gustTop.length ? Math.max(...gustTop) : null;
+  const gustMaxLvl = gustMax != null ? windLevel(gustMax) : null;
+
+  const box = document.createElement('div');
+  box.className = 'modal-box';
+  box.addEventListener('click', e => e.stopPropagation());
+  box.innerHTML =
+    `<button class="modal-close" aria-label="${t('w-modal-close')}">✕</button>` +
+    `<h3 class="modal-title">${t('w-modal-title')}</h3>` +
+    `<div class="pm-now">` +
+    `<span class="pm-cur">${c.wind_speed_10m != null ? Math.round(c.wind_speed_10m) : '--'}<small> km/h</small></span>` +
+    `<span class="dlevel">${LANG === 'zh' ? `${windLevel(c.wind_speed_10m)} 级` : `Force ${windLevel(c.wind_speed_10m)}`}</span>` +
+    `</div>` +
+    (gustMax != null ? `<p class="pm-trend">${t('w-modal-gust')} <b>${f1(gustMax)} km/h</b> · ${LANG === 'zh' ? `${gustMaxLvl} 级` : `Force ${gustMaxLvl}`}${t('w-modal-max24')}</p>` : '') +
+    `<h4 class="pm-sub">${t('w-modal-48h')}</h4>` +
+    `<div class="hm-legend wm-legend">` +
+    `<span class="hm-legend-item"><i class="hm-k" style="background:${WIND_CHART.speed}"></i>${t('w-modal-speed')} km/h</span>` +
+    `<span class="hm-legend-item"><i class="hm-k" style="background:${WIND_CHART.gust}"></i>${t('w-modal-gust')}</span></div>` +
+    svgStr +
+    `<p class="pm-info" id="wm-info">${t('w-modal-hint')}</p>` +
+    `<h4 class="pm-sub">${t('w-modal-dir-24h')}</h4>` +
+    roseSvg +
+    `<p class="pm-note">${t('w-modal-note')}</p>`;
+  box.querySelector('.modal-close').addEventListener('click', closeModal);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', closeModalOnEsc);
+
+  // ---- 指针交互（与气压/UV 详情同思路：吸附最近整点，信息行跟随）----
+  const svg = box.querySelector('#wm-chart');   // 限定到速度曲线（风向罗盘也是 ptrend-detail，勿混）
+  const cursorG = svg && svg.querySelector('.pc-cursor');
+  const cursorLine = cursorG && cursorG.querySelector('line');
+  const cursorDot = cursorG && cursorG.querySelector('circle');
+  const infoEl = box.querySelector('#wm-info');
+  const onPoint = evt => {
+    if (!svg || !cursorG || !infoEl || !n) return;
+    const r = svg.getBoundingClientRect();
+    const vx = (evt.clientX != null ? evt.clientX : (evt.touches && evt.touches[0].clientX)) - r.left;
+    const k = Math.max(0, Math.min(n - 1, Math.round(vx / r.width * W >= padX ? (vx / r.width * W - padX) / plotW * (n - 1) : 0)));
+    const i = xsIdx[k];
+    if (spd[i] == null && gust[i] == null) return;
+    const x = xs(k);
+    cursorG.style.display = '';
+    cursorLine.setAttribute('x1', x.toFixed(1)); cursorLine.setAttribute('x2', x.toFixed(1));
+    const sv = spd[i] != null ? spd[i] : null;
+    if (sv != null) { cursorDot.setAttribute('cx', x.toFixed(1)); cursorDot.setAttribute('cy', ys(sv).toFixed(1)); cursorDot.style.display = ''; }
+    else cursorDot.style.display = 'none';
+    const hh = times[i].slice(11, 16);
+    const futTag = i > lastIdx ? ` · ${t('p-forecast-tag')}` : '';
+    infoEl.textContent = `${hh}${futTag} · ${spd[i] != null ? `${t('w-modal-speed')} ${f1(spd[i])} km/h` : '--'} · ${gust[i] != null ? `${t('w-modal-gust')} ${f1(gust[i])} km/h` : '--'} · ${dir[i] != null ? `${t('w-modal-dir')} ${windDirLabel(dir[i])}` : ''}`;
+    evt.preventDefault();
+  };
+  if (svg) {
+    svg.addEventListener('mousemove', onPoint);
+    svg.addEventListener('touchmove', onPoint, { passive: false });
+    svg.addEventListener('mouseleave', () => { cursorG.style.display = 'none'; infoEl.textContent = t('w-modal-hint'); });
+  }
+}
+
+/* ---------- 湿度详情模态：48h 相对湿度曲线（等级色带背景）+ 露点参考 + 24h 统计 ---------- */
+const HUM_COLOR = '#2ea44f';   // 湿度详情卡点缀色（对模态表面 #1f2d38 过六项检查：亮度带内 + ≥3:1 对比度）
+function openHumidityModal() {
+  const w = lastCtx.weather;
+  if (!w || !w.hourly || !w.hourly.time) return;
+  const h = w.hourly, c = w.current;
+  const times = h.time, rh = h.relative_humidity_2m || [], vis = h.visibility || [], dew = h.dew_point_2m || [];
+  if (!rh.length) return;
+
+  closeModal();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.addEventListener('click', closeModal);
+
+  // ---- 时间窗：与风力模态同口径（过去 24h + 未来 24h）----
+  const nowIso = c.time || '';
+  let lastIdx = -1;
+  for (let i = 0; i < times.length; i++) if (times[i] <= nowIso) lastIdx = i;
+  const from = Math.max(0, lastIdx - 23);
+  const to = Math.min(times.length - 1, from + 47);
+  const xsIdx = [];
+  for (let i = from; i <= to; i++) xsIdx.push(i);
+  const n = xsIdx.length;
+
+  // ---- 48h 湿度曲线（色带背景 + 白线，复用 UV 模态的色带思路）----
+  const W = 300, Hh = 160, padX = 34, padY = 10, axisH = 18;
+  const plotW = W - padX - 10, plotH = Hh - padY - axisH;
+  const xs = k => padX + plotW * (k / Math.max(n - 1, 1));
+  const ys = v => padY + plotH * (1 - Math.max(0, Math.min(v, 100)) / 100);
+  const line = xsIdx.some(i => rh[i] != null)
+    ? (() => {
+        let d = '', pen = false;
+        xsIdx.forEach((i, k) => {
+          const v = rh[i];
+          if (v == null) { pen = false; return; }
+          d += (pen ? ' L ' : ' M ') + xs(k).toFixed(1) + ' ' + ys(v).toFixed(1);
+          pen = true;
+        });
+        return d.trim() ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>` : '';
+      })() : '';
+  // 等级色带（阈值与 DETAIL_SCALES.humidity 一致：30/60/80）
+  const bands = [[0, 30, 'lv-mid'], [30, 60, 'lv-low'], [60, 80, 'lv-high'], [80, 100, 'lv-severe']].map(([a, b, cls]) => {
+    const y1 = ys(b), y0 = ys(a);
+    return `<rect x="${padX}" y="${y1.toFixed(1)}" width="${plotW}" height="${Math.max(y0 - y1, 0).toFixed(1)}" fill="${LV_COLORS[cls]}" opacity=".14"/>`;
+  }).join('');
+  // 当前点
+  let curX = null, curY = null;
+  if (lastIdx >= from && rh[lastIdx] != null) { curX = xs(xsIdx.indexOf(lastIdx)); curY = ys(rh[lastIdx]); }
+  // 指针交互层（复用 pc-cursor 命名，绑定时用 #hm-chart 限定）
+  const cursor =
+    `<g class="pc-cursor" style="display:none">` +
+    `<line x1="0" y1="${padY}" x2="0" y2="${padY + plotH}" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-dasharray="2 2"/>` +
+    `<circle cx="0" cy="0" r="3.2" fill="#fff" stroke="${HUM_COLOR}" stroke-width="1.6"/></g>` +
+    `<rect class="pc-hit" x="${padX - 4}" y="0" width="${W - padX - 6}" height="${Hh - axisH + 2}" fill="transparent" style="cursor:crosshair"/>`;
+  // y 刻度 0/50/100 + x 刻度
+  const lab = (x, txt) => `<text x="${x.toFixed(1)}" y="${Hh - 4}" class="ptrend-lab" text-anchor="middle">${txt}</text>`;
+  const yTicks = [0, 25, 50, 75, 100].map(v =>
+    `<text x="${padX - 6}" y="${(ys(v) + 3.5).toFixed(1)}" class="ptrend-lab" text-anchor="end">${v}</text>` +
+    `<line x1="${padX}" y1="${ys(v).toFixed(1)}" x2="${W - 10}" y2="${ys(v).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`).join('');
+  const svgStr =
+    `<svg viewBox="0 0 ${W} ${Hh}" class="ptrend-svg ptrend-detail" id="hm-chart" aria-hidden="true">` +
+    yTicks + bands + line +
+    (curX != null ? `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="rgba(255,255,255,.25)"/>` +
+      `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.8" fill="#fff" stroke="${HUM_COLOR}" stroke-width="1.4"/>` : '') +
+    lab(xs(0), '-24h') + (lastIdx >= from ? lab(xs(xsIdx.indexOf(lastIdx)), t('p-now')) : '') + lab(xs(n - 1), '+24h') +
+    cursor + `</svg>`;
+
+  // ---- 24h 统计（过去 24h 的湿度 + 露点差 + 能见度，缺则略）----
+  const past = xsIdx.filter(i => i <= lastIdx);
+  const rhPast = past.map(i => rh[i]).filter(v => v != null);
+  const f1 = v => v == null ? '--' : v.toFixed(1);
+  const rhMax = rhPast.length ? Math.max(...rhPast) : null;
+  const rhMin = rhPast.length ? Math.min(...rhPast) : null;
+  const rhAvg = rhPast.length ? rhPast.reduce((a, b) => a + b, 0) / rhPast.length : null;
+  // 露点差 = 气温 - 露点（过去 24h 最小值越小说明越接近饱和）
+  const dewPast = past.map(i => dew[i]).filter(v => v != null);
+  const tempNow = c.temperature_2m;
+  const spread = (tempNow != null && dew[lastIdx] != null) ? tempNow - dew[lastIdx] : null;
+
+  const box = document.createElement('div');
+  box.className = 'modal-box';
+  box.addEventListener('click', e => e.stopPropagation());
+  box.innerHTML =
+    `<button class="modal-close" aria-label="${t('h-modal-close')}">✕</button>` +
+    `<h3 class="modal-title">${t('h-modal-title')}</h3>` +
+    `<div class="pm-now">` +
+    `<span class="pm-cur">${c.relative_humidity_2m != null ? Math.round(c.relative_humidity_2m) : '--'}<small> %</small></span>` +
+    `<span class="dlevel ${DETAIL_SCALES.humidity(c.relative_humidity_2m).cls}">${DETAIL_SCALES.humidity(c.relative_humidity_2m).text}</span>` +
+    `</div>` +
+    (dew[lastIdx] != null ? `<p class="pm-trend">${t('h-modal-dew')} <b>${f1(dew[lastIdx])}°C</b>${spread != null ? ` · ${t('h-modal-dewspread')} ${f1(spread)}°C` : ''}</p>` : '') +
+    `<h4 class="pm-sub">${t('h-modal-48h')}</h4>` +
+    `<div class="hm-legend wm-legend">` +
+    `<span class="hm-legend-item"><i class="hm-k" style="background:#fff;opacity:.92"></i>${t('label-humidity')} %</span></div>` +
+    svgStr +
+    `<p class="pm-info" id="hm-info">${t('h-modal-dew-hint')}</p>` +
+    `<h4 class="pm-sub">${t('h-modal-stat')}</h4>` +
+    `<div class="pm-stats">` +
+    `<div><i>${t('h-modal-max')}</i><b>${rhMax != null ? Math.round(rhMax) : '--'}%</b></div>` +
+    `<div><i>${t('h-modal-min')}</i><b>${rhMin != null ? Math.round(rhMin) : '--'}%</b></div>` +
+    `<div><i>${t('h-modal-avg')}</i><b>${rhAvg != null ? Math.round(rhAvg) : '--'}%</b></div>` +
+    `<div><i>${t('h-modal-vis')}</i><b>${vis[lastIdx] != null ? (vis[lastIdx] / 1000).toFixed(1) : '--'} km</b></div>` +
+    `</div>` +
+    `<p class="pm-note">${t('h-modal-note')}</p>`;
+  box.querySelector('.modal-close').addEventListener('click', closeModal);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', closeModalOnEsc);
+
+  // ---- 指针交互（吸附最近整点，信息行 = 湿度 + 露点 + 能见度）----
+  const svg = box.querySelector('#hm-chart');
+  const cursorG = svg && svg.querySelector('.pc-cursor');
+  const cursorLine = cursorG && cursorG.querySelector('line');
+  const cursorDot = cursorG && cursorG.querySelector('circle');
+  const infoEl = box.querySelector('#hm-info');
+  const onPoint = evt => {
+    if (!svg || !cursorG || !infoEl || !n) return;
+    const r = svg.getBoundingClientRect();
+    const vx = (evt.clientX != null ? evt.clientX : (evt.touches && evt.touches[0].clientX)) - r.left;
+    const k = Math.max(0, Math.min(n - 1, Math.round((vx / r.width * W - padX) / plotW * (n - 1))));
+    const i = xsIdx[k];
+    if (rh[i] == null) return;
+    const x = xs(k);
+    cursorG.style.display = '';
+    cursorLine.setAttribute('x1', x.toFixed(1)); cursorLine.setAttribute('x2', x.toFixed(1));
+    cursorDot.setAttribute('cx', x.toFixed(1)); cursorDot.setAttribute('cy', ys(rh[i]).toFixed(1));
+    const hh = times[i].slice(11, 16);
+    const futTag = i > lastIdx ? ` · ${t('p-forecast-tag')}` : '';
+    const dewTxt = dew[i] != null ? ` · ${t('h-modal-dew')} ${f1(dew[i])}°C` : '';
+    const visTxt = vis[i] != null ? ` · ${t('h-modal-vis')} ${(vis[i] / 1000).toFixed(1)} km` : '';
+    infoEl.textContent = `${hh}${futTag} · ${t('label-humidity')} ${Math.round(rh[i])}%${dewTxt}${visTxt}`;
+    evt.preventDefault();
+  };
+  if (svg) {
+    svg.addEventListener('mousemove', onPoint);
+    svg.addEventListener('touchmove', onPoint, { passive: false });
+    svg.addEventListener('mouseleave', () => { cursorG.style.display = 'none'; infoEl.textContent = t('h-modal-dew-hint'); });
+  }
+}
+
 /* ---------- 日出日落详情模态 ---------- */
 /* ---------- 日出日落详情模态：24h 太阳高度曲线 + 曝暮光色带 ---------- */
 /* NOAA 太阳高度角（°，地平线上为正）；四基准已校验：
@@ -1806,6 +2202,15 @@ function renderDetails(c, d) {
   const uv = d.uv_index_max != null ? d.uv_index_max[0] : null;
   setDetail('d-humidity', `${c.relative_humidity_2m} %`, DETAIL_SCALES.humidity(c.relative_humidity_2m));
   renderHumidityGauge(c.relative_humidity_2m);
+  // 点击弹湿度详情模态
+  {
+    const elCard = document.getElementById('d-humidity-card');
+    if (elCard && !elCard._humBound) {
+      elCard._humBound = true;
+      elCard.style.cursor = 'pointer';
+      elCard.addEventListener('click', () => openHumidityModal());
+    }
+  }
   // 风力合并卡：风级大字 + 风速/风向副行（罗盘箭头在下方风向段旋转）
   const wl = windLevel(c.wind_speed_10m);
   setText('d-wind', LANG === 'zh' ? `${wl} 级` : `Force ${wl}`);
@@ -1847,6 +2252,15 @@ function renderDetails(c, d) {
   renderMoon(Date.parse(c.time));   // 月相：城市当前时刻推算
   // 风向：MSN 风格刻度罗盘（箭头指向风吹去的方向 = 来向 + 180°）
   renderWindCompass(c.wind_direction_10m);
+  // 点击弹风力详情模态
+  {
+    const elCard = document.getElementById('d-wind-card');
+    if (elCard && !elCard._windBound) {
+      elCard._windBound = true;
+      elCard.style.cursor = 'pointer';
+      elCard.addEventListener('click', () => openWindModal());
+    }
+  }
 }
 
 /* 昼长：日出-日落 */
@@ -2002,6 +2416,7 @@ function renderExtremes(data, cityLabel) {
     ? `${cityLabel} · 过去 30 年今日历史（${data.window.start} 至 ${data.window.end}）`
     : `${cityLabel} · History on this date, past 30 years (${data.window.start} to ${data.window.end})`);
   renderRainDays(data.rainDays);
+  for (const id of ALL_EXT_IDS) document.getElementById(id).classList.add('ext-ready');
   for (const card of EXTREME_CARDS) {
     const el = document.getElementById(card.id);
     el.classList.remove('loading');
@@ -2016,6 +2431,7 @@ function showExtremesLoading() {
   for (const id of ALL_EXT_IDS) {
     const el = document.getElementById(id);
     el.classList.add('loading');
+    el.classList.remove('ext-ready');
     el.querySelector('.ext-value').textContent = '';
     el.querySelector('.ext-year').textContent = '';
     el.querySelector('.ext-date').textContent = '';
@@ -2027,7 +2443,355 @@ function showExtremesError(msg) {
   setText('extremes-window', msg);
   for (const id of ALL_EXT_IDS) {
     document.getElementById(id).classList.remove('loading');
+    document.getElementById(id).classList.remove('ext-ready');
   }
+}
+
+/* ---------- 逐年当日历史图表（点极值卡弹详情模态） ---------- */
+/* 图表系列色（已对模态表面 #1f2d38 过六项检查：亮度带/彩度/CVD 分离/对比度全过）：
+   降水 #0ea5e9 · 高温 #ef4460 · 低温 #0aabc8。与卡片文字色 (--hot 等) 是两套体系，
+   卡片色服务于文字强调，图表色服务于数据标记（文字一律用文本色，不穿系列色）。 */
+const HM_COLORS = { rain: '#0ea5e9', hot: '#ef4460', cold: '#0aabc8' };
+const HM_SURFACE = '#1f2d38';   // 模态表面色（标记表面缝隙/描边圈用）
+
+/* 逐年「这一天」序列，与 computeExtremes 同口径取数（最近 30 年，含今年） */
+function yearlySeries(hist, todayMMdd) {
+  const idxs = [];
+  for (let i = 0; i < hist.times.length; i++) {
+    if (hist.times[i].slice(5, 10) === todayMMdd) idxs.push(i);
+  }
+  const recent = idxs.length > 30 ? idxs.slice(idxs.length - 30) : idxs;
+  return recent.map(i => ({
+    year: +hist.times[i].slice(0, 4),
+    rain: hist.precip[i],
+    snow: hist.snow ? hist.snow[i] : null,
+    tmax: hist.tmax[i],
+    tmin: hist.tmin[i],
+  }));
+}
+
+/* 轴最大值取整到 1/2/5×10^k 量级，避免顶格 */
+function niceCeil(v) {
+  if (!(v > 0)) return 1;
+  const step = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 5, 10]) if (v <= m * step) return m * step;
+  return 10 * step;
+}
+/* 轴刻度步长取整到 1/2/5×10^k */
+function niceStep(v) {
+  if (!(v > 0)) return 1;
+  const step = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 5, 10]) if (v <= m * step) return m * step;
+  return 10 * step;
+}
+
+/* 逐年降水柱状图。wetMode=true（来自降水天数卡）时：仅降水(雨或雪)年份着色，
+   干旱年份灰刻度贴基线；有降雪的年份柱顶加 ❄ 标记（字形做第二编码，不引入第二色） */
+function histPrecipSvg(years, wetMode) {
+  const W = 440, H = 250, padL = 34, padR = 12, padT = 26, axisH = 20;
+  const plotW = W - padL - padR, plotH = H - padT - axisH;
+  const n = years.length;
+  const maxV = niceCeil(Math.max(0.5, ...years.map(y => y.rain || 0)));
+  const y0 = padT + plotH;
+  const ys = v => y0 - plotH * (v / maxV);
+  const slot = plotW / n;
+  const bw = Math.max(2, Math.min(slot - 2, 24));   // 柱宽 ≤24px，邻柱留 2px 表面缝隙
+  const xc = i => padL + slot * (i + 0.5);
+
+  let grid = '';
+  for (let g = 0; g <= 4; g++) {
+    const v = maxV * g / 4, y = ys(v);
+    const lab = maxV < 10 ? Math.round(v * 10) / 10 : Math.round(v);
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>` +
+      `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" class="hmv-lab" text-anchor="end">${lab}</text>`;
+  }
+
+  let bars = '', snows = '';
+  years.forEach((y, i) => {
+    const x = xc(i) - bw / 2;
+    const v = y.rain || 0;
+    const wet = v > 0 || (y.snow != null && y.snow > 0);
+    if (v > 0) {
+      const h = Math.max(plotH * v / maxV, 2.5), yt = y0 - h, r = Math.min(3, bw / 2, h);
+      bars += `<path class="hm-bar" data-i="${i}" fill="${HM_COLORS.rain}" d="` +
+        `M ${x.toFixed(1)} ${y0} L ${x.toFixed(1)} ${(yt + r).toFixed(1)} Q ${x.toFixed(1)} ${yt.toFixed(1)} ${(x + r).toFixed(1)} ${yt.toFixed(1)} ` +
+        `L ${(x + bw - r).toFixed(1)} ${yt.toFixed(1)} Q ${(x + bw).toFixed(1)} ${yt.toFixed(1)} ${(x + bw).toFixed(1)} ${(yt + r).toFixed(1)} ` +
+        `L ${(x + bw).toFixed(1)} ${y0} Z"/>`;
+    } else if (wet && wetMode) {
+      bars += `<rect class="hm-bar" data-i="${i}" x="${x.toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="4" fill="${HM_COLORS.rain}" opacity=".55"/>`;
+    } else {
+      bars += `<rect class="hm-bar" data-i="${i}" x="${x.toFixed(1)}" y="${(y0 - 2.5).toFixed(1)}" width="${bw.toFixed(1)}" height="2.5" fill="rgba(255,255,255,.16)"/>`;
+    }
+    if (y.snow != null && y.snow > 0) {
+      snows += `<text x="${xc(i).toFixed(1)}" y="${(Math.min(ys(v), y0 - 4) - 5).toFixed(1)}" class="hmv-snow" text-anchor="middle">❄</text>`;
+    }
+  });
+
+  // 直接标注只标最大那根（选择性标注；其余数值走指针信息行与表格视图）
+  let hi = -1, hiV = 0;
+  years.forEach((y, i) => { if ((y.rain || 0) > hiV) { hiV = y.rain || 0; hi = i; } });
+  // 同柱有 ❄ 时（柱顶上方已占位）数值标注再上移，避免叠字
+  const hiSnow = hi >= 0 && years[hi].snow != null && years[hi].snow > 0;
+  const labels = (hi >= 0 && hiV > 0 && !wetMode)
+    ? `<text x="${xc(hi).toFixed(1)}" y="${(ys(hiV) - 6 - (hiSnow ? 12 : 0)).toFixed(1)}" class="hmv-val" text-anchor="middle">${Math.round(hiV * 10) / 10} mm</text>` : '';
+
+  // 年份刻度：首、末年 + 约每 5 年
+  const k = n > 20 ? 5 : Math.max(1, Math.ceil(n / 6));
+  let ticks = '';
+  years.forEach((y, i) => {
+    if (i === 0 || i === n - 1 || i % k === 0) {
+      ticks += `<text x="${xc(i).toFixed(1)}" y="${H - 5}" class="hmv-lab" text-anchor="middle">${y.year}</text>`;
+    }
+  });
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="hm-svg" tabindex="0">${grid}${bars}${snows}${labels}${ticks}</svg>`;
+  return { svg, geo: { W, padL, slot, n } };
+}
+
+/* 逐年温度双系列折线（最高/最低），focus='hot'|'cold' 高亮对应系列极值点。
+   缺测年份断线不插值；标记 8px+2px 表面描边圈 */
+function histTempSvg(years, focus) {
+  const W = 440, H = 270, padL = 34, padR = 12, padT = 24, axisH = 20;
+  const plotW = W - padL - padR, plotH = H - padT - axisH;
+  const n = years.length;
+  const temps = years.flatMap(y => [y.tmax, y.tmin].filter(v => v != null));
+  let min = temps.length ? Math.min(...temps) : 0, max = temps.length ? Math.max(...temps) : 1;
+  const pad = Math.max((max - min) * 0.12, 1);
+  min -= pad; max += pad;
+  const ys = v => padT + plotH * (1 - (v - min) / (max - min));
+  const slot = plotW / n;
+  const xc = i => padL + slot * (i + 0.5);
+
+  // 网格 + 刻度：步长取整，从下限向上取整步数铺满
+  let grid = '';
+  const st = niceStep((max - min) / 4);
+  for (let v = Math.ceil(min / st) * st; v <= max + 1e-9; v += st) {
+    const y = ys(v);
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>` +
+      `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" class="hmv-lab" text-anchor="end">${Math.round(v)}</text>`;
+  }
+
+  // 折线（缺测处断笔，不插值）
+  const lineOf = (vals, color) => {
+    let d = '', pen = false;
+    vals.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      d += (pen ? ` L ` : ` M `) + xc(i).toFixed(1) + ' ' + ys(v).toFixed(1);
+      pen = true;
+    });
+    return d.trim()
+      ? `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+  };
+  // 标记（≥8px 圆 + 2px 表面描边圈）
+  const dots = (vals, color) => vals.map((v, i) => v == null ? '' :
+    `<circle cx="${xc(i).toFixed(1)}" cy="${ys(v).toFixed(1)}" r="4" fill="${color}" stroke="${HM_SURFACE}" stroke-width="2"/>`).join('');
+
+  // focus 极值点：放大标记 + 光环 + 数值直接标注（年份见统计行/指针行）
+  let fIdx = -1, fVal = null;
+  years.forEach((y, i) => {
+    const v = focus === 'hot' ? y.tmax : y.tmin;
+    if (v == null) return;
+    if (fVal == null || (focus === 'hot' ? v > fVal : v < fVal)) { fVal = v; fIdx = i; }
+  });
+  const fColor = focus === 'hot' ? HM_COLORS.hot : HM_COLORS.cold;
+  const emph = fIdx >= 0
+    ? `<circle cx="${xc(fIdx).toFixed(1)}" cy="${ys(fVal).toFixed(1)}" r="9" fill="${fColor}" opacity=".18"/>` +
+      `<circle cx="${xc(fIdx).toFixed(1)}" cy="${ys(fVal).toFixed(1)}" r="5" fill="${fColor}" stroke="${HM_SURFACE}" stroke-width="2"/>` +
+      `<text x="${xc(fIdx).toFixed(1)}" y="${(ys(fVal) - 10).toFixed(1)}" class="hmv-val" text-anchor="middle">${Math.round(fVal * 10) / 10}°C</text>`
+    : '';
+
+  // 年份刻度
+  const k = n > 20 ? 5 : Math.max(1, Math.ceil(n / 6));
+  let ticks = '';
+  years.forEach((y, i) => {
+    if (i === 0 || i === n - 1 || i % k === 0) {
+      ticks += `<text x="${xc(i).toFixed(1)}" y="${H - 5}" class="hmv-lab" text-anchor="middle">${y.year}</text>`;
+    }
+  });
+
+  // 指针交互层（垂直参考线 + 两个系列高亮点，初始隐藏）
+  const cursor =
+    `<g class="hm-cursor" style="display:none">` +
+    `<line x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-dasharray="2 2"/>` +
+    `<circle class="hm-cur-hot" cx="0" cy="0" r="5" fill="${HM_COLORS.hot}" stroke="${HM_SURFACE}" stroke-width="2"/>` +
+    `<circle class="hm-cur-cold" cx="0" cy="0" r="5" fill="${HM_COLORS.cold}" stroke="${HM_SURFACE}" stroke-width="2"/>` +
+    `</g>`;
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="hm-svg" tabindex="0">` +
+    grid + lineOf(years.map(y => y.tmax), HM_COLORS.hot) + lineOf(years.map(y => y.tmin), HM_COLORS.cold) +
+    dots(years.map(y => y.tmax), HM_COLORS.hot) + dots(years.map(y => y.tmin), HM_COLORS.cold) +
+    emph + ticks + cursor + `</svg>`;
+  return { svg, geo: { W, padL, slot, n, padT, plotH, min, max } };
+}
+
+/* ---------- 逐年历史详情模态 ---------- */
+/* kind: 'raindays' | 'precip' | 'hot' | 'cold' —— 来源卡决定强调哪一侧的故事 */
+function openHistModal(kind) {
+  const { hist, extremes } = lastCtx;
+  if (!hist || !extremes) return;      // 数据未就绪（加载中/失败）时不响应
+  const years = yearlySeries(hist, extremes.today);
+  if (!years.length) return;
+  const n = years.length;
+  const isTemp = kind === 'hot' || kind === 'cold';
+
+  closeModal();   // 防重复
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.addEventListener('click', closeModal);
+
+  // ---- 统计行（随来源卡变化的那个故事）----
+  let stat = '', defIdx = n - 1;
+  if (kind === 'raindays') {
+    const wet = years.filter(y => (y.rain || 0) > 0 || (y.snow || 0) > 0).length;
+    stat = `${wet} / ${n} ${t('hm-years-wet')}`;
+  } else if (kind === 'precip') {
+    let hi = -1, hiV = 0;
+    years.forEach((y, i) => { if ((y.rain || 0) > hiV) { hiV = y.rain || 0; hi = i; } });
+    stat = hi >= 0 && hiV > 0
+      ? `${t('ext-label-precip')} ${Math.round(hiV * 10) / 10} mm · ${years[hi].year}${LANG === 'zh' ? ' 年' : ''}` : t('no-data');
+    if (hi >= 0) defIdx = hi;
+  } else if (kind === 'hot') {
+    let hi = -1, hiV = null;
+    years.forEach((y, i) => { if (y.tmax != null && (hiV == null || y.tmax > hiV)) { hiV = y.tmax; hi = i; } });
+    stat = hiV != null ? `${t('hm-hottest')} ${Math.round(hiV * 10) / 10}°C · ${years[hi].year}${LANG === 'zh' ? ' 年' : ''}` : t('no-data');
+    if (hi >= 0) defIdx = hi;
+  } else {
+    let lo = -1, loV = null;
+    years.forEach((y, i) => { if (y.tmin != null && (loV == null || y.tmin < loV)) { loV = y.tmin; lo = i; } });
+    stat = loV != null ? `${t('hm-coldest')} ${Math.round(loV * 10) / 10}°C · ${years[lo].year}${LANG === 'zh' ? ' 年' : ''}` : t('no-data');
+    if (lo >= 0) defIdx = lo;
+  }
+
+  const sub = LANG === 'zh'
+    ? `${cityLabel()} · ${t('hm-per-year')}（${extremes.today}）· 共 ${n} 年`
+    : `${cityLabel()} · ${t('hm-per-year')} (${extremes.today}) · ${n} years`;
+
+  const chart = isTemp ? histTempSvg(years, kind) : histPrecipSvg(years, kind === 'raindays');
+
+  // 表格视图（图表的 WCAG 对等物；缺测显示 –）
+  const dash = '–';
+  const rows = years.map(y => isTemp
+    ? `<tr><td>${y.year}</td><td>${y.tmax == null ? dash : y.tmax.toFixed(1)}</td><td>${y.tmin == null ? dash : y.tmin.toFixed(1)}</td></tr>`
+    : `<tr><td>${y.year}</td><td>${y.rain == null ? dash : y.rain.toFixed(1)}</td><td>${y.snow == null ? dash : y.snow.toFixed(1)}</td></tr>`).join('');
+  const tableHtml = isTemp
+    ? `<div class="hm-tablewrap" hidden><table class="hm-table"><thead><tr><th>${t('year-hm')}</th><th>${t('hm-high')} °C</th><th>${t('hm-low')} °C</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<div class="hm-tablewrap" hidden><table class="hm-table"><thead><tr><th>${t('year-hm')}</th><th>${t('hm-rain')} mm</th><th>${t('hm-snow')} cm</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+
+  const legendHtml = isTemp
+    ? `<div class="hm-legend">` +
+      `<span class="hm-legend-item"><i class="hm-k" style="background:${HM_COLORS.hot}"></i>${t('ext-label-hot')}</span>` +
+      `<span class="hm-legend-item"><i class="hm-k" style="background:${HM_COLORS.cold}"></i>${t('ext-label-cold')}</span></div>`
+    : '';
+
+  const box = document.createElement('div');
+  box.className = 'modal-box hm-box';
+  box.addEventListener('click', e => e.stopPropagation());
+
+  // ---- 指针信息行：指向哪个年份就显示哪年两系列数值（值为主、标签为辅）----
+  const infoEl = box.ownerDocument.createElement('p');   // 先建元素，稍后插入
+  infoEl.className = 'hm-info';
+  infoEl.id = 'hm-info';
+  const infoOf = i => {
+    if (i < 0) i = defIdx;
+    const y = years[i];
+    if (isTemp) {
+      const hi = y.tmax == null ? t('hm-no-value') : `${y.tmax.toFixed(1)}°C`;
+      const lo = y.tmin == null ? t('hm-no-value') : `${y.tmin.toFixed(1)}°C`;
+      return `${y.year} · <i class="hm-k" style="background:${HM_COLORS.hot}"></i>${t('hm-high')} <b>${hi}</b> · <i class="hm-k" style="background:${HM_COLORS.cold}"></i>${t('hm-low')} <b>${lo}</b>`;
+    }
+    const r = y.rain == null ? t('hm-no-value') : `${y.rain.toFixed(1)} mm`;
+    const s = y.snow == null ? '' : ` · ${t('hm-snow')} ${y.snow.toFixed(1)} cm`;
+    return `${y.year} · ${t('hm-rain')} <b>${r}</b>${s}`;
+  };
+  infoEl.innerHTML = infoOf(-1);
+
+  box.innerHTML =
+    `<button class="modal-close" aria-label="${t('hm-close')}">✕</button>` +
+    `<h3 class="modal-title">${isTemp ? t('hm-title-temp') : t('hm-title-precip')}</h3>` +
+    `<p class="hm-sub muted small">${sub}</p>` +
+    `<p class="hm-stat">${stat}</p>` +
+    `<button class="hm-toggle" aria-pressed="false">${t('hm-table')}</button>` +
+    legendHtml +
+    `<div class="hm-chartwrap">${chart.svg}</div>` +
+    tableHtml +
+    `<p class="hm-note muted small">${t('hm-note')}</p>`;
+  box.insertBefore(infoEl, box.querySelector('.hm-tablewrap') || box.querySelector('.hm-note'));
+  box.querySelector('.modal-close').addEventListener('click', closeModal);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', closeModalOnEsc);
+
+  // ---- 图表/表格切换 ----
+  const toggleBtn = box.querySelector('.hm-toggle');
+  const chartWrap = box.querySelector('.hm-chartwrap');
+  const tableWrap = box.querySelector('.hm-tablewrap');
+  toggleBtn.addEventListener('click', () => {
+    const showTable = tableWrap.hidden;
+    tableWrap.hidden = !showTable;
+    chartWrap.hidden = showTable;
+    toggleBtn.textContent = showTable ? t('hm-chart') : t('hm-table');
+    toggleBtn.setAttribute('aria-pressed', String(showTable));
+  });
+
+  // ---- 指针/键盘交互：吸附最近年份，信息行 + 柱高亮/参考线 ----
+  const svg = box.querySelector('.hm-svg');
+  svg.setAttribute('aria-label', (isTemp ? t('hm-title-temp') : t('hm-title-precip')) + ', ' + sub);
+  const geo = chart.geo;
+  let cur = -1;
+  const clearHi = () => {
+    if (isTemp) {
+      const g = svg.querySelector('.hm-cursor');
+      if (g) g.style.display = 'none';
+    } else {
+      const prev = svg.querySelector('.hm-bar.hv');
+      if (prev) prev.classList.remove('hv');
+    }
+    infoEl.innerHTML = infoOf(-1);
+    cur = -1;
+  };
+  const setIdx = i => {
+    if (i < 0 || i >= n || i === cur) return;
+    if (isTemp) {
+      const g = svg.querySelector('.hm-cursor');
+      const line = g && g.querySelector('line');
+      const dotH = g && g.querySelector('.hm-cur-hot');
+      const dotC = g && g.querySelector('.hm-cur-cold');
+      if (!g) return;
+      const x = geo.padL + geo.slot * (i + 0.5);
+      const yOf = v => geo.padT + geo.plotH * (1 - (v - geo.min) / (geo.max - geo.min));
+      g.style.display = '';
+      line.setAttribute('x1', x.toFixed(1)); line.setAttribute('x2', x.toFixed(1));
+      const yh = years[i].tmax == null ? null : yOf(years[i].tmax);
+      const yc = years[i].tmin == null ? null : yOf(years[i].tmin);
+      dotH.style.display = yh == null ? 'none' : '';
+      dotC.style.display = yc == null ? 'none' : '';
+      if (yh != null) { dotH.setAttribute('cx', x.toFixed(1)); dotH.setAttribute('cy', yh.toFixed(1)); }
+      if (yc != null) { dotC.setAttribute('cx', x.toFixed(1)); dotC.setAttribute('cy', yc.toFixed(1)); }
+    } else {
+      const prev = svg.querySelector('.hm-bar.hv');
+      if (prev) prev.classList.remove('hv');
+      const bar = svg.querySelector(`.hm-bar[data-i="${i}"]`);
+      if (bar) bar.classList.add('hv');
+    }
+    infoEl.innerHTML = infoOf(i);
+    cur = i;
+  };
+  const fromEvt = evt => {
+    const r = svg.getBoundingClientRect();
+    const vx = (evt.clientX - r.left) / r.width * geo.W;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((vx - geo.padL) / geo.slot)));
+    setIdx(i);
+  };
+  svg.addEventListener('pointermove', fromEvt);
+  svg.addEventListener('pointerleave', clearHi);
+  svg.addEventListener('focus', () => setIdx(defIdx));
+  svg.addEventListener('blur', clearHi);
+  svg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      setIdx(Math.max(0, Math.min(n - 1, (cur < 0 ? defIdx : cur) + (e.key === 'ArrowRight' ? 1 : -1))));
+    }
+  });
 }
 
 /* ---------- 定位（浏览器 Geolocation + BigDataCloud 反查地名） ---------- */
@@ -2187,7 +2951,7 @@ async function loadInitialCity() {
 const DEFAULT_CITY = { lat: 39.9075, lon: 116.39723, zhName: '北京', enName: 'Beijing' };
 let lastCtx = {
   lat: DEFAULT_CITY.lat, lon: DEFAULT_CITY.lon, zhName: DEFAULT_CITY.zhName, enName: DEFAULT_CITY.enName,
-  weather: null, aqi: null, extremes: null,
+  weather: null, aqi: null, extremes: null, hist: null,
 };
 function cityLabel() { return LANG === 'zh' ? lastCtx.zhName : lastCtx.enName; }
 
@@ -2195,7 +2959,7 @@ async function selectCity(lat, lon, zhName, enName) {
   lastCtx = {
     lat, lon,
     zhName: zhName || lastCtx.zhName, enName: enName || zhName || lastCtx.enName,
-    weather: null, aqi: null, extremes: null,
+    weather: null, aqi: null, extremes: null, hist: null,
   };
   // 记住本次查看的位置（无论来自定位还是搜索），下次打开直接加载
   cacheSet(GEO_KEY, { lat, lon, zhName: lastCtx.zhName, enName: lastCtx.enName });
@@ -2228,6 +2992,7 @@ async function selectCity(lat, lon, zhName, enName) {
     const hist = await historyP;
     const extremes = computeExtremes(hist, todayMMdd, lat);
     lastCtx.extremes = extremes;
+    lastCtx.hist = hist;
     renderExtremes(extremes, cityLabel());
   } catch (e) {
     showExtremesError(t('history-err') + e.message);
@@ -2383,4 +3148,17 @@ applyLang();
 syncTrayLang();   // 桌面版：启动即用记忆语言重建托盘菜单（网页版为 no-op）
 document.getElementById('loc-btn').addEventListener('click', () => locateMe());
 renderHistoryBar();   // 历史查询城市行（无记录时自动隐藏）
+
+/* 极值卡点击/回车 → 逐年历史图表模态（数据未就绪时 openHistModal 内部静默返回） */
+const HIST_CARD_KINDS = { 'ext-raindays': 'raindays', 'ext-precip': 'precip', 'ext-hot': 'hot', 'ext-cold': 'cold' };
+for (const [id, kind] of Object.entries(HIST_CARD_KINDS)) {
+  const el = document.getElementById(id);
+  el.setAttribute('role', 'button');
+  el.setAttribute('tabindex', '0');
+  el.addEventListener('click', () => openHistModal(kind));
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHistModal(kind); }
+  });
+}
+
 loadInitialCity();
