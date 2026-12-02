@@ -209,14 +209,13 @@ const I18N = {
     'w-modal-dir': '风向',
     'w-modal-dir-24h': '24 小时风向分布',
     'w-modal-calm': '静风',
-    'w-modal-hint': '悬停曲线查看逐小时风速、阵风与风向',
-    'w-modal-max24': '（48 小时内最大）',
+    'w-modal-max24': '（48 小时内最大，{t}）',
     'w-modal-note': '风速/阵风来自 Open-Meteo 10 米高度模型估算；罗盘显示过去 24 小时每小时的来向分布（扇区越亮占比越高）。阵风为小时极大值，可能短时超出图中值；曲线为整点均值。',
     'w-modal-close': '关闭',
     'h-modal-title': '湿度详情',
     'h-modal-48h': '过去 24 小时与未来 24 小时',
     'h-modal-dew': '露点',
-    'h-modal-dew-hint': '悬停曲线查看逐小时湿度、露点与能见度',
+    'now-tag': '现在',
     'h-modal-vis': '能见度',
     'h-modal-vis-24': '能见度（小时值）',
     'h-modal-vis-km': 'km',
@@ -371,14 +370,13 @@ const I18N = {
     'w-modal-dir': 'Direction',
     'w-modal-dir-24h': '24h Wind Direction Distribution',
     'w-modal-calm': 'Calm',
-    'w-modal-hint': 'Hover the curve for hourly wind speed, gusts and direction',
-    'w-modal-max24': ' (max over 48h)',
+    'w-modal-max24': ' (48h max, {t})',
     'w-modal-note': 'Speed/gusts are Open-Meteo 10 m model estimates; the rose shows the distribution of hourly origins over the past 24 hours (brighter sector = more hours). Gusts are hourly maxima and may briefly exceed the curve; the curve shows hourly means.',
     'w-modal-close': 'Close',
     'h-modal-title': 'Humidity Details',
     'h-modal-48h': 'Past 24 Hours & Next 24 Hours',
     'h-modal-dew': 'Dew point',
-    'h-modal-dew-hint': 'Hover the curve for hourly humidity, dew point and visibility',
+    'now-tag': 'Now',
     'h-modal-vis': 'Visibility',
     'h-modal-vis-24': 'Visibility (hourly)',
     'h-modal-vis-km': 'km',
@@ -1707,8 +1705,27 @@ function openWindModal() {
 
   // ---- 统计行 ----
   const f1 = v => v == null ? '--' : v.toFixed(1);
-  const gustMax = gustTop.length ? Math.max(...gustTop) : null;
+  // 48h 阵风最大值 + 发生时刻（「几点最大」）
+  let gustMax = null, gustMaxIdx = -1;
+  xsIdx.forEach(i => { if (gust[i] != null && (gustMax == null || gust[i] > gustMax)) { gustMax = gust[i]; gustMaxIdx = i; } });
   const gustMaxLvl = gustMax != null ? windLevel(gustMax) : null;
+  const gustMaxTime = gustMaxIdx >= 0
+    ? times[gustMaxIdx].slice(11, 16) + (gustMaxIdx > lastIdx ? ` ${t('p-forecast-tag')}` : ` ${t('today')}`)
+    : '';
+  const max24Txt = gustMaxIdx >= 0
+    ? t('w-modal-max24').replace('{t}', gustMaxTime)
+    : t('w-modal-max24').replace(', {t}', '');
+  // 信息行默认内容 = 「现在」读数（悬停后被替换，离开复原）
+  const nowReadout = () => {
+    const i = lastIdx;
+    if (i < 0) return `${t('now-tag')}`;
+    const hh = times[i].slice(11, 16);
+    const parts = [`${hh}`];
+    if (spd[i] != null) parts.push(`${t('w-modal-speed')} ${f1(spd[i])} km/h`);
+    if (gust[i] != null) parts.push(`${t('w-modal-gust')} ${f1(gust[i])} km/h`);
+    if (dir[i] != null) parts.push(`${t('w-modal-dir')} ${windDirLabel(dir[i])}`);
+    return `${t('now-tag')} · ${parts.join(' · ')}`;
+  };
 
   const box = document.createElement('div');
   box.className = 'modal-box';
@@ -1720,13 +1737,13 @@ function openWindModal() {
     `<span class="pm-cur">${c.wind_speed_10m != null ? Math.round(c.wind_speed_10m) : '--'}<small> km/h</small></span>` +
     `<span class="dlevel">${LANG === 'zh' ? `${windLevel(c.wind_speed_10m)} 级` : `Force ${windLevel(c.wind_speed_10m)}`}</span>` +
     `</div>` +
-    (gustMax != null ? `<p class="pm-trend">${t('w-modal-gust')} <b>${f1(gustMax)} km/h</b> · ${LANG === 'zh' ? `${gustMaxLvl} 级` : `Force ${gustMaxLvl}`}${t('w-modal-max24')}</p>` : '') +
+    (gustMax != null ? `<p class="pm-trend">${t('w-modal-gust')} <b>${f1(gustMax)} km/h</b> · ${LANG === 'zh' ? `${gustMaxLvl} 级` : `Force ${gustMaxLvl}`}${max24Txt}</p>` : '') +
     `<h4 class="pm-sub">${t('w-modal-48h')}</h4>` +
     `<div class="hm-legend wm-legend">` +
     `<span class="hm-legend-item"><i class="hm-k" style="background:${WIND_CHART.speed}"></i>${t('w-modal-speed')} km/h</span>` +
     `<span class="hm-legend-item"><i class="hm-k" style="background:${WIND_CHART.gust}"></i>${t('w-modal-gust')}</span></div>` +
     svgStr +
-    `<p class="pm-info" id="wm-info">${t('w-modal-hint')}</p>` +
+    `<p class="pm-info" id="wm-info">${nowReadout()}</p>` +
     `<h4 class="pm-sub">${t('w-modal-dir-24h')}</h4>` +
     roseSvg +
     `<p class="pm-note">${t('w-modal-note')}</p>`;
@@ -1762,7 +1779,7 @@ function openWindModal() {
   if (svg) {
     svg.addEventListener('mousemove', onPoint);
     svg.addEventListener('touchmove', onPoint, { passive: false });
-    svg.addEventListener('mouseleave', () => { cursorG.style.display = 'none'; infoEl.textContent = t('w-modal-hint'); });
+    svg.addEventListener('mouseleave', () => { cursorG.style.display = 'none'; infoEl.textContent = nowReadout(); });
   }
 }
 
@@ -1825,9 +1842,12 @@ function openHumidityModal() {
   const yTicks = [0, 25, 50, 75, 100].map(v =>
     `<text x="${padX - 6}" y="${(ys(v) + 3.5).toFixed(1)}" class="ptrend-lab" text-anchor="end">${v}</text>` +
     `<line x1="${padX}" y1="${ys(v).toFixed(1)}" x2="${W - 10}" y2="${ys(v).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`).join('');
+  // now 分界竖线（与风力模态同款：过「现在」整点的淡色竖线）
+  const nowX = lastIdx >= from && lastIdx <= to ? xs(xsIdx.indexOf(lastIdx)) : null;
+  const nowLine = nowX != null ? `<line x1="${nowX.toFixed(1)}" y1="${padY}" x2="${nowX.toFixed(1)}" y2="${padY + plotH}" stroke="rgba(255,255,255,.22)" stroke-width="1"/>` : '';
   const svgStr =
     `<svg viewBox="0 0 ${W} ${Hh}" class="ptrend-svg ptrend-detail" id="hm-chart" aria-hidden="true">` +
-    yTicks + bands + line +
+    yTicks + bands + line + nowLine +
     (curX != null ? `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="rgba(255,255,255,.25)"/>` +
       `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.8" fill="#fff" stroke="${HUM_COLOR}" stroke-width="1.4"/>` : '') +
     lab(xs(0), '-24h') + (lastIdx >= from ? lab(xs(xsIdx.indexOf(lastIdx)), t('p-now')) : '') + lab(xs(n - 1), '+24h') +
@@ -1837,6 +1857,16 @@ function openHumidityModal() {
   const past = xsIdx.filter(i => i <= lastIdx);
   const rhPast = past.map(i => rh[i]).filter(v => v != null);
   const f1 = v => v == null ? '--' : v.toFixed(1);
+  // 信息行默认内容 = 「现在」读数（悬停后被替换，离开复原）
+  const nowReadout = () => {
+    const i = lastIdx;
+    if (i < 0 || rh[i] == null) return t('now-tag');
+    const hh = times[i].slice(11, 16);
+    const parts = [`${hh}`, `${t('label-humidity')} ${Math.round(rh[i])}%`];
+    if (dew[i] != null) parts.push(`${t('h-modal-dew')} ${f1(dew[i])}°C`);
+    if (vis[i] != null) parts.push(`${t('h-modal-vis')} ${(vis[i] / 1000).toFixed(1)} km`);
+    return `${t('now-tag')} · ${parts.join(' · ')}`;
+  };
   const rhMax = rhPast.length ? Math.max(...rhPast) : null;
   const rhMin = rhPast.length ? Math.min(...rhPast) : null;
   const rhAvg = rhPast.length ? rhPast.reduce((a, b) => a + b, 0) / rhPast.length : null;
@@ -1860,7 +1890,7 @@ function openHumidityModal() {
     `<div class="hm-legend wm-legend">` +
     `<span class="hm-legend-item"><i class="hm-k" style="background:#fff;opacity:.92"></i>${t('label-humidity')} %</span></div>` +
     svgStr +
-    `<p class="pm-info" id="hm-info">${t('h-modal-dew-hint')}</p>` +
+    `<p class="pm-info" id="hm-info">${nowReadout()}</p>` +
     `<h4 class="pm-sub">${t('h-modal-stat')}</h4>` +
     `<div class="pm-stats">` +
     `<div><i>${t('h-modal-max')}</i><b>${rhMax != null ? Math.round(rhMax) : '--'}%</b></div>` +
@@ -1901,7 +1931,7 @@ function openHumidityModal() {
   if (svg) {
     svg.addEventListener('mousemove', onPoint);
     svg.addEventListener('touchmove', onPoint, { passive: false });
-    svg.addEventListener('mouseleave', () => { cursorG.style.display = 'none'; infoEl.textContent = t('h-modal-dew-hint'); });
+    svg.addEventListener('mouseleave', () => { cursorG.style.display = 'none'; infoEl.textContent = nowReadout(); });
   }
 }
 
