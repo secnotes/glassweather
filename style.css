@@ -416,7 +416,9 @@ a { color: var(--accent); }
 .hm-svg:focus-visible { outline: 2px solid rgba(167, 139, 250, .6); outline-offset: 4px; border-radius: 8px; }
 .hmv-lab { font-size: 11px; fill: rgba(245, 247, 250, .45); }
 .hmv-val { font-size: 11px; font-weight: 600; fill: rgba(224, 233, 255, .92); }
+.hmv-val-strong { fill: #fff; font-size: 11.5px; }
 .hmv-snow { font-size: 10px; fill: rgba(230, 240, 255, .8); }
+.hmv-today { font-size: 10px; font-weight: 700; fill: #fff; opacity: .85; }
 .hm-bar { transition: filter .12s; }
 .hm-bar.hv { filter: brightness(1.5); }
 .hm-info { margin: 8px 0 0; font-size: 13px; min-height: 18px; text-align: center; }
@@ -437,6 +439,8 @@ a { color: var(--accent); }
 }
 .hm-table tbody tr { border-bottom: 1px solid rgba(255, 255, 255, .05); }
 .hm-table tbody tr:hover { background: rgba(255, 255, 255, .04); }
+.hm-table tr.hm-row-today td:first-child { color: #fff; font-weight: 700; }
+.hm-table tr.hm-row-today td { background: rgba(255, 255, 255, .05); }
 .hm-note { margin: 12px 0 0; }
 .extreme-card.ext-ready { cursor: pointer; }
 .extreme-card.ext-ready:hover { border-color: rgba(255, 255, 255, .18); }

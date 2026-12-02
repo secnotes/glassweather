@@ -245,6 +245,7 @@ const I18N = {
     'hm-close': '关闭',
     'hm-no-value': '缺测',
     'year-hm': '年份',
+    'today-tag': '今天',
     'hm-note': '每年这一天的历史记录；数据来自 Open-Meteo 归档（ERA5 再分析），个别年份可能缺测。',
     'loc-btn': '定位',
     'loc-mylocation': '当前位置',
@@ -326,6 +327,7 @@ const I18N = {
     'hm-close': 'Close',
     'hm-no-value': 'no data',
     'year-hm': 'Year',
+    'today-tag': 'Today',
     'hm-note': 'Historical records for this date each year; data from the Open-Meteo archive (ERA5 reanalysis), with occasional gaps.',
     'year-suffix': '',
     'no-data': 'No data',
@@ -474,6 +476,12 @@ function fmtDate(d) {
   return `${y}-${m}-${day}`;
 }
 function addYears(d, n) { return new Date(d.getFullYear() + n, d.getMonth(), d.getDate()); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+/* 'YYYY-MM-DD' -> 本地时区当日零点（直接 new Date(str) 是 UTC 午夜，负时区会回退一天） */
+function parseLocalDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
 function roundCoord(v) { return Math.round(v * 100) / 100; } // ~1km 精度
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => (
@@ -619,7 +627,30 @@ async function fetchChunk(lat, lon, start, end) {
 async function loadHistoryData(lat, lon) {
   const key = `${CACHE_PREFIX}history3:${roundCoord(lat)},${roundCoord(lon)}`;
   const cached = cacheGet(key, HISTORY_TTL);
-  if (cached) return cached;
+  if (cached) {
+    // 「今天」补拉：缓存窗口 end 停在拉取那天，今天的行不在里面（否则图表永远缺今天，
+    // 「今天」高亮/逐年序列都要今年行）。含今天则直接用；缺则只增量拉 end+1..今天 一小块。
+    // 「今天」补拉：判定看【times 实际末尾】而非 window.end（后者只是拉取那天的标记，
+    // API 按城市当地日历返回，当天数据未发布时实际末尾会短于标记——曾因此漏今天）。
+    const todayStr = fmtDate(new Date());
+    const lastDay = cached.times.length ? cached.times[cached.times.length - 1] : '';
+    if (lastDay >= todayStr) return cached;
+    try {
+      const from = lastDay ? fmtDate(addDays(parseLocalDate(lastDay), 1)) : todayStr;
+      const extra = await fetchChunk(lat, lon, from, todayStr);
+      const d = extra.daily;
+      if (d.time.length) {
+        cached.times.push(...d.time);
+        cached.precip.push(...d.precipitation_sum);
+        cached.tmax.push(...d.temperature_2m_max);
+        cached.tmin.push(...d.temperature_2m_min);
+        cached.snow.push(...(d.snowfall_sum || []));
+        cached.window.end = d.time[d.time.length - 1];   // 以 API 实际返回的末尾为准
+        cacheSet(key, cached);   // 合并后的快照重新计时 30 天
+      }
+    } catch { /* 补拉失败（归档今天未入库/限流）：用旧快照，图表仅缺今天 */ }
+    return cached;
+  }
 
   const end = new Date();
   const start = addYears(end, -30);
@@ -649,7 +680,8 @@ async function loadHistoryData(lat, lon) {
     snow.push(...(d.snowfall_sum || []));
   }
   const data = {
-    window: { start: fmtDate(start), end: fmtDate(end) },
+    // end 以数据实际末尾为准（API 按城市当地日历返回，当天未发布时短于本机今天）
+    window: { start: fmtDate(start), end: times.length ? times[times.length - 1] : fmtDate(end) },
     times, precip, tmax, tmin, snow,
   };
   cacheSet(key, data);
@@ -2484,20 +2516,27 @@ function showExtremesError(msg) {
 const HM_COLORS = { rain: '#0ea5e9', hot: '#ef4460', cold: '#0aabc8' };
 const HM_SURFACE = '#1f2d38';   // 模态表面色（标记表面缝隙/描边圈用）
 
-/* 逐年「这一天」序列，与 computeExtremes 同口径取数（最近 30 年，含今年） */
+/* 逐年「这一天」序列：统计口径 = 最近 30 个完整年份（不含今年；极值/均值均为纯历史）。
+   todayRow（今年今天，含今年且非缺测才有）单独返回，图表右侧作「今天」参考列，不参与统计。 */
 function yearlySeries(hist, todayMMdd) {
   const idxs = [];
   for (let i = 0; i < hist.times.length; i++) {
     if (hist.times[i].slice(5, 10) === todayMMdd) idxs.push(i);
   }
-  const recent = idxs.length > 30 ? idxs.slice(idxs.length - 30) : idxs;
-  return recent.map(i => ({
+  const nowYear = new Date().getFullYear();
+  const thisYearIdx = idxs.findIndex(i => +hist.times[i].slice(0, 4) === nowYear);
+  const histIdxs = thisYearIdx >= 0 ? idxs.slice(0, thisYearIdx) : idxs;   // 今年之前的历史年份
+  const recent = histIdxs.length > 30 ? histIdxs.slice(histIdxs.length - 30) : histIdxs;
+  const mk = i => ({
     year: +hist.times[i].slice(0, 4),
     rain: hist.precip[i],
     snow: hist.snow ? hist.snow[i] : null,
     tmax: hist.tmax[i],
     tmin: hist.tmin[i],
-  }));
+  });
+  const years = recent.map(mk);
+  const todayRow = thisYearIdx >= 0 ? mk(idxs[thisYearIdx]) : null;
+  return { years, todayRow };
 }
 
 /* 轴最大值取整到 1/2/5×10^k 量级，避免顶格 */
@@ -2515,16 +2554,20 @@ function niceStep(v) {
   return 10 * step;
 }
 
-/* 逐年降水柱状图。wetMode=true（来自降水天数卡）时：仅降水(雨或雪)年份着色，
-   干旱年份灰刻度贴基线；有降雪的年份柱顶加 ❄ 标记（字形做第二编码，不引入第二色） */
-function histPrecipSvg(years, wetMode) {
+/* 逐年降水柱状图（30 年主体 + 右端「今天」参考列）。
+   wetMode=true（来自降水天数卡）时：仅降水(雨或雪)年份着色，干旱年份灰刻度贴基线；
+   有降雪的年份柱顶加 ❄ 标记（字形做第二编码，不引入第二色）。
+   todayRow 存在时右端加一列（柱白描边 +「今天」标签），不参与极值/轴范围统计口径。 */
+function histPrecipSvg(years, wetMode, todayRow) {
   const W = 440, H = 250, padL = 34, padR = 12, padT = 26, axisH = 20;
   const plotW = W - padL - padR, plotH = H - padT - axisH;
   const n = years.length;
-  const maxV = niceCeil(Math.max(0.5, ...years.map(y => y.rain || 0)));
+  const hasToday = !!todayRow;
+  const cols = n + (hasToday ? 1 : 0);   // 总列数（含今天参考列）
+  const maxV = niceCeil(Math.max(0.5, ...years.map(y => y.rain || 0), ...(hasToday ? [todayRow.rain || 0] : [])));
   const y0 = padT + plotH;
   const ys = v => y0 - plotH * (v / maxV);
-  const slot = plotW / n;
+  const slot = plotW / cols;
   const bw = Math.max(2, Math.min(slot - 2, 24));   // 柱宽 ≤24px，邻柱留 2px 表面缝隙
   const xc = i => padL + slot * (i + 0.5);
 
@@ -2536,36 +2579,61 @@ function histPrecipSvg(years, wetMode) {
       `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" class="hmv-lab" text-anchor="end">${lab}</text>`;
   }
 
-  let bars = '', snows = '';
-  years.forEach((y, i) => {
+  const barOf = (y, i, today) => {
     const x = xc(i) - bw / 2;
     const v = y.rain || 0;
     const wet = v > 0 || (y.snow != null && y.snow > 0);
+    const edge = today ? ` stroke="#fff" stroke-width="1.6"` : '';
     if (v > 0) {
       const h = Math.max(plotH * v / maxV, 2.5), yt = y0 - h, r = Math.min(3, bw / 2, h);
-      bars += `<path class="hm-bar" data-i="${i}" fill="${HM_COLORS.rain}" d="` +
+      return `<path class="hm-bar${today ? ' hm-today' : ''}" data-i="${i}" fill="${HM_COLORS.rain}"${edge} d="` +
         `M ${x.toFixed(1)} ${y0} L ${x.toFixed(1)} ${(yt + r).toFixed(1)} Q ${x.toFixed(1)} ${yt.toFixed(1)} ${(x + r).toFixed(1)} ${yt.toFixed(1)} ` +
         `L ${(x + bw - r).toFixed(1)} ${yt.toFixed(1)} Q ${(x + bw).toFixed(1)} ${yt.toFixed(1)} ${(x + bw).toFixed(1)} ${(yt + r).toFixed(1)} ` +
         `L ${(x + bw).toFixed(1)} ${y0} Z"/>`;
-    } else if (wet && wetMode) {
-      bars += `<rect class="hm-bar" data-i="${i}" x="${x.toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="4" fill="${HM_COLORS.rain}" opacity=".55"/>`;
-    } else {
-      bars += `<rect class="hm-bar" data-i="${i}" x="${x.toFixed(1)}" y="${(y0 - 2.5).toFixed(1)}" width="${bw.toFixed(1)}" height="2.5" fill="rgba(255,255,255,.16)"/>`;
     }
+    if (wet && wetMode) {
+      return `<rect class="hm-bar${today ? ' hm-today' : ''}" data-i="${i}" x="${x.toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="4" fill="${HM_COLORS.rain}"${edge} opacity=".55"/>`;
+    }
+    return `<rect class="hm-bar${today ? ' hm-today' : ''}" data-i="${i}" x="${x.toFixed(1)}" y="${(y0 - 2.5).toFixed(1)}" width="${bw.toFixed(1)}" height="2.5" fill="rgba(255,255,255,.16)"${today ? ' stroke="#fff" stroke-width="1.2"' : ''}/>`;
+  };
+
+  let bars = '', snows = '';
+  years.forEach((y, i) => {
+    bars += barOf(y, i, false);
+    const v = y.rain || 0;
     if (y.snow != null && y.snow > 0) {
       snows += `<text x="${xc(i).toFixed(1)}" y="${(Math.min(ys(v), y0 - 4) - 5).toFixed(1)}" class="hmv-snow" text-anchor="middle">❄</text>`;
     }
   });
 
-  // 直接标注只标最大那根（选择性标注；其余数值走指针信息行与表格视图）
+  // 最大柱（选择性标注的极值；仅统计 30 年，今天列不参与）
   let hi = -1, hiV = 0;
   years.forEach((y, i) => { if ((y.rain || 0) > hiV) { hiV = y.rain || 0; hi = i; } });
-  // 同柱有 ❄ 时（柱顶上方已占位）数值标注再上移，避免叠字
   const hiSnow = hi >= 0 && years[hi].snow != null && years[hi].snow > 0;
   const labels = (hi >= 0 && hiV > 0 && !wetMode)
     ? `<text x="${xc(hi).toFixed(1)}" y="${(ys(hiV) - 6 - (hiSnow ? 12 : 0)).toFixed(1)}" class="hmv-val" text-anchor="middle">${Math.round(hiV * 10) / 10} mm</text>` : '';
 
-  // 年份刻度：首、末年 + 约每 5 年
+  // 「今天」参考列：白描边柱 + 顶部标签 + 数值（若有降水）；淡背景列见 todayBg（最底层）
+  let todayMark = '';
+  if (hasToday) {
+    const ti = n;   // 第 n+1 列
+    bars += barOf(todayRow, ti, true);
+    const v = todayRow.rain || 0;
+    const snowUp = todayRow.snow != null && todayRow.snow > 0 ? 12 : 0;
+    if (v > 0) {
+      const val = Math.round(v * 10) / 10;
+      todayMark = `<text x="${xc(ti).toFixed(1)}" y="${(Math.min(ys(v), y0 - 4) - 5 - 4 - snowUp).toFixed(1)}" class="hmv-val" text-anchor="middle">${val} mm</text>`;
+    }
+    // 「今天」标签放数值上方（无降水时直接在柱顶上方）
+    const valH = v > 0 ? 12 : 0;
+    const labelY = Math.max(Math.min(ys(v), y0 - 4) - 5 - 4 - snowUp - valH - 12, 9);
+    todayMark += `<text x="${xc(ti).toFixed(1)}" y="${labelY.toFixed(1)}" class="hmv-today" text-anchor="middle">${t('today-tag')}</text>`;
+    if (todayRow.snow != null && todayRow.snow > 0) {
+      snows += `<text x="${xc(ti).toFixed(1)}" y="${(Math.min(ys(v), y0 - 4) - 5).toFixed(1)}" class="hmv-snow" text-anchor="middle">❄</text>`;
+    }
+  }
+
+  // 年份刻度：首、末年 + 约每 5 年（今天列刻度写「今天」不在年份行重复）
   const k = n > 20 ? 5 : Math.max(1, Math.ceil(n / 6));
   let ticks = '';
   years.forEach((y, i) => {
@@ -2574,22 +2642,32 @@ function histPrecipSvg(years, wetMode) {
     }
   });
 
-  const svg = `<svg viewBox="0 0 ${W} ${H}" class="hm-svg" tabindex="0">${grid}${bars}${snows}${labels}${ticks}</svg>`;
-  return { svg, geo: { W, padL, slot, n } };
+  // 今天淡背景列挪到最底层（柱子之外的列区可见）
+  const todayBg = hasToday
+    ? `<rect x="${(xc(n) - slot * 0.38).toFixed(1)}" y="${padT}" width="${(slot * 0.76).toFixed(1)}" height="${plotH}" fill="rgba(255,255,255,.05)" rx="3"/>` : '';
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="hm-svg" tabindex="0">${grid}${todayBg}${bars}${snows}${labels}${todayMark}${ticks}</svg>`;
+  return { svg, geo: { W, padL, slot, n: cols } };
 }
 
 /* 逐年温度双系列折线（最高/最低），focus='hot'|'cold' 高亮对应系列极值点。
-   缺测年份断线不插值；标记 8px+2px 表面描边圈 */
-function histTempSvg(years, focus) {
+   缺测年份断线不插值；标记 8px+2px 表面描边圈。
+   todayRow 存在时右端「今天」参考列：两点白圈（焦点系列标数值），不连入历史折线、
+   不参与极值/轴范围统计口径。 */
+function histTempSvg(years, focus, todayRow) {
   const W = 440, H = 270, padL = 34, padR = 12, padT = 24, axisH = 20;
   const plotW = W - padL - padR, plotH = H - padT - axisH;
   const n = years.length;
+  const hasToday = !!todayRow;
+  const cols = n + (hasToday ? 1 : 0);
+  // 轴范围：今天两点必须落在轴内（参考列出界就没意义了），但不改变 30 年统计口径
+  const todayTemps = hasToday ? [todayRow.tmax, todayRow.tmin].filter(v => v != null) : [];
   const temps = years.flatMap(y => [y.tmax, y.tmin].filter(v => v != null));
-  let min = temps.length ? Math.min(...temps) : 0, max = temps.length ? Math.max(...temps) : 1;
+  const allTemps = [...temps, ...todayTemps];
+  let min = allTemps.length ? Math.min(...allTemps) : 0, max = allTemps.length ? Math.max(...allTemps) : 1;
   const pad = Math.max((max - min) * 0.12, 1);
   min -= pad; max += pad;
   const ys = v => padT + plotH * (1 - (v - min) / (max - min));
-  const slot = plotW / n;
+  const slot = plotW / cols;
   const xc = i => padL + slot * (i + 0.5);
 
   // 网格 + 刻度：步长取整，从下限向上取整步数铺满
@@ -2601,7 +2679,7 @@ function histTempSvg(years, focus) {
       `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" class="hmv-lab" text-anchor="end">${Math.round(v)}</text>`;
   }
 
-  // 折线（缺测处断笔，不插值）
+  // 折线（缺测处断笔，不插值；仅 30 年，今天列不连入）
   const lineOf = (vals, color) => {
     let d = '', pen = false;
     vals.forEach((v, i) => {
@@ -2616,7 +2694,7 @@ function histTempSvg(years, focus) {
   const dots = (vals, color) => vals.map((v, i) => v == null ? '' :
     `<circle cx="${xc(i).toFixed(1)}" cy="${ys(v).toFixed(1)}" r="4" fill="${color}" stroke="${HM_SURFACE}" stroke-width="2"/>`).join('');
 
-  // focus 极值点：放大标记 + 光环 + 数值直接标注（年份见统计行/指针行）
+  // focus 极值点：放大标记 + 光环 + 数值直接标注（仅 30 年，今天列不参与）
   let fIdx = -1, fVal = null;
   years.forEach((y, i) => {
     const v = focus === 'hot' ? y.tmax : y.tmin;
@@ -2629,6 +2707,31 @@ function histTempSvg(years, focus) {
       `<circle cx="${xc(fIdx).toFixed(1)}" cy="${ys(fVal).toFixed(1)}" r="5" fill="${fColor}" stroke="${HM_SURFACE}" stroke-width="2"/>` +
       `<text x="${xc(fIdx).toFixed(1)}" y="${(ys(fVal) - 10).toFixed(1)}" class="hmv-val" text-anchor="middle">${Math.round(fVal * 10) / 10}°C</text>`
     : '';
+
+  // 「今天」参考列：温度杆（顶红底青渐变细杆 = 今日高低温区间）+ 端点数值；淡背景列（最底层）见 todayBg
+  let todayMark = '';
+  if (hasToday) {
+    const ti = n;
+    const tx = xc(ti);
+    const yT = todayRow.tmax == null ? null : ys(todayRow.tmax);
+    const yB = todayRow.tmin == null ? null : ys(todayRow.tmin);
+    if (yT != null && yB != null) {
+      // 温度杆：上红下青的垂直渐变细杆（高低端点即今日高低温）
+      const gid = 'hmTodayGrad';
+      todayMark += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">` +
+        `<stop offset="0" stop-color="${HM_COLORS.hot}"/><stop offset="1" stop-color="${HM_COLORS.cold}"/></linearGradient></defs>` +
+        `<rect x="${(tx - 1.6).toFixed(1)}" y="${yT.toFixed(1)}" width="3.2" height="${Math.max(yB - yT, 3).toFixed(1)}" fill="url(#${gid})" rx="1.6"/>` +
+        // 杆两端小圆帽（红/青），与折线点同体量但白描边突出
+        `<circle cx="${tx.toFixed(1)}" cy="${yT.toFixed(1)}" r="4.5" fill="${HM_COLORS.hot}" stroke="#fff" stroke-width="1.8"/>` +
+        `<circle cx="${tx.toFixed(1)}" cy="${yB.toFixed(1)}" r="4.5" fill="${HM_COLORS.cold}" stroke="#fff" stroke-width="1.8"/>`;
+      // 数值：杆顶上方/杆底下方（今日高/低），焦点系列的那个加重
+      const valTxt = (v, y, strong) => v == null ? '' :
+        `<text x="${tx.toFixed(1)}" y="${y.toFixed(1)}" class="hmv-val${strong ? ' hmv-val-strong' : ''}" text-anchor="middle">${Math.round(v * 10) / 10}°C</text>`;
+      const strongTop = focus === 'hot', strongBot = focus === 'cold';
+      todayMark += valTxt(todayRow.tmax, yT - 9, strongTop) + valTxt(todayRow.tmin, Math.min(yB + 14, padT + plotH - 2), strongBot);
+    }
+    todayMark += `<text x="${tx.toFixed(1)}" y="${padT - 8}" class="hmv-today" text-anchor="middle">${t('today-tag')}</text>`;
+  }
 
   // 年份刻度
   const k = n > 20 ? 5 : Math.max(1, Math.ceil(n / 6));
@@ -2647,11 +2750,14 @@ function histTempSvg(years, focus) {
     `<circle class="hm-cur-cold" cx="0" cy="0" r="5" fill="${HM_COLORS.cold}" stroke="${HM_SURFACE}" stroke-width="2"/>` +
     `</g>`;
 
+  // 今天淡背景列（最底层，杆之外的列区可见）
+  const todayBg = hasToday
+    ? `<rect x="${(xc(n) - slot * 0.38).toFixed(1)}" y="${padT}" width="${(slot * 0.76).toFixed(1)}" height="${plotH}" fill="rgba(255,255,255,.05)" rx="3"/>` : '';
   const svg = `<svg viewBox="0 0 ${W} ${H}" class="hm-svg" tabindex="0">` +
-    grid + lineOf(years.map(y => y.tmax), HM_COLORS.hot) + lineOf(years.map(y => y.tmin), HM_COLORS.cold) +
+    grid + todayBg + lineOf(years.map(y => y.tmax), HM_COLORS.hot) + lineOf(years.map(y => y.tmin), HM_COLORS.cold) +
     dots(years.map(y => y.tmax), HM_COLORS.hot) + dots(years.map(y => y.tmin), HM_COLORS.cold) +
-    emph + ticks + cursor + `</svg>`;
-  return { svg, geo: { W, padL, slot, n, padT, plotH, min, max } };
+    emph + todayMark + ticks + cursor + `</svg>`;
+  return { svg, geo: { W, padL, slot, n: cols, padT, plotH, min, max } };
 }
 
 /* ---------- 逐年历史详情模态 ---------- */
@@ -2659,9 +2765,10 @@ function histTempSvg(years, focus) {
 function openHistModal(kind) {
   const { hist, extremes } = lastCtx;
   if (!hist || !extremes) return;      // 数据未就绪（加载中/失败）时不响应
-  const years = yearlySeries(hist, extremes.today);
+  const { years, todayRow } = yearlySeries(hist, extremes.today);
   if (!years.length) return;
-  const n = years.length;
+  const n = years.length;                     // 30 年主体（统计口径）
+  const cols = n + (todayRow ? 1 : 0);        // 含今天参考列
   const isTemp = kind === 'hot' || kind === 'cold';
 
   closeModal();   // 防重复
@@ -2693,16 +2800,17 @@ function openHistModal(kind) {
   }
 
   const sub = LANG === 'zh'
-    ? `${cityLabel()} · ${t('hm-per-year')}（${extremes.today}）· 共 ${n} 年`
-    : `${cityLabel()} · ${t('hm-per-year')} (${extremes.today}) · ${n} years`;
+    ? `${cityLabel()} · ${t('hm-per-year')}（${extremes.today}）· 过去 ${n} 年${todayRow ? ' + 今天' : ''}`
+    : `${cityLabel()} · ${t('hm-per-year')} (${extremes.today}) · past ${n} years${todayRow ? ' + today' : ''}`;
 
-  const chart = isTemp ? histTempSvg(years, kind) : histPrecipSvg(years, kind === 'raindays');
+  const chart = isTemp ? histTempSvg(years, kind, todayRow) : histPrecipSvg(years, kind === 'raindays', todayRow);
 
-  // 表格视图（图表的 WCAG 对等物；缺测显示 –）
+  // 表格视图（图表的 WCAG 对等物；缺测显示 –；今天行置顶并加标记）
   const dash = '–';
-  const rows = years.map(y => isTemp
-    ? `<tr><td>${y.year}</td><td>${y.tmax == null ? dash : y.tmax.toFixed(1)}</td><td>${y.tmin == null ? dash : y.tmin.toFixed(1)}</td></tr>`
-    : `<tr><td>${y.year}</td><td>${y.rain == null ? dash : y.rain.toFixed(1)}</td><td>${y.snow == null ? dash : y.snow.toFixed(1)}</td></tr>`).join('');
+  const rowOf = (y, today) => isTemp
+    ? `<tr${today ? ' class="hm-row-today"' : ''}><td>${today ? t('today-tag') : y.year}</td><td>${y.tmax == null ? dash : y.tmax.toFixed(1)}</td><td>${y.tmin == null ? dash : y.tmin.toFixed(1)}</td></tr>`
+    : `<tr${today ? ' class="hm-row-today"' : ''}><td>${today ? t('today-tag') : y.year}</td><td>${y.rain == null ? dash : y.rain.toFixed(1)}</td><td>${y.snow == null ? dash : y.snow.toFixed(1)}</td></tr>`;
+  const rows = (todayRow ? rowOf(todayRow, true) : '') + years.map(y => rowOf(y, false)).join('');
   const tableHtml = isTemp
     ? `<div class="hm-tablewrap" hidden><table class="hm-table"><thead><tr><th>${t('year-hm')}</th><th>${t('hm-high')} °C</th><th>${t('hm-low')} °C</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : `<div class="hm-tablewrap" hidden><table class="hm-table"><thead><tr><th>${t('year-hm')}</th><th>${t('hm-rain')} mm</th><th>${t('hm-snow')} cm</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -2723,6 +2831,17 @@ function openHistModal(kind) {
   infoEl.id = 'hm-info';
   const infoOf = i => {
     if (i < 0) i = defIdx;
+    if (i === n && todayRow) {   // 今天参考列
+      const y = todayRow;
+      if (isTemp) {
+        const hi = y.tmax == null ? t('hm-no-value') : `${y.tmax.toFixed(1)}°C`;
+        const lo = y.tmin == null ? t('hm-no-value') : `${y.tmin.toFixed(1)}°C`;
+        return `${t('today-tag')} · <i class="hm-k" style="background:${HM_COLORS.hot}"></i>${t('hm-high')} <b>${hi}</b> · <i class="hm-k" style="background:${HM_COLORS.cold}"></i>${t('hm-low')} <b>${lo}</b>`;
+      }
+      const r = y.rain == null ? t('hm-no-value') : `${y.rain.toFixed(1)} mm`;
+      const s = y.snow == null ? '' : ` · ${t('hm-snow')} ${y.snow.toFixed(1)} cm`;
+      return `${t('today-tag')} · ${t('hm-rain')} <b>${r}</b>${s}`;
+    }
     const y = years[i];
     if (isTemp) {
       const hi = y.tmax == null ? t('hm-no-value') : `${y.tmax.toFixed(1)}°C`;
@@ -2780,19 +2899,20 @@ function openHistModal(kind) {
     cur = -1;
   };
   const setIdx = i => {
-    if (i < 0 || i >= n || i === cur) return;
+    if (i < 0 || i >= cols || i === cur) return;
+    const row = i === n ? todayRow : years[i];   // n = 今天参考列
     if (isTemp) {
       const g = svg.querySelector('.hm-cursor');
       const line = g && g.querySelector('line');
       const dotH = g && g.querySelector('.hm-cur-hot');
       const dotC = g && g.querySelector('.hm-cur-cold');
-      if (!g) return;
+      if (!g || !row) return;
       const x = geo.padL + geo.slot * (i + 0.5);
       const yOf = v => geo.padT + geo.plotH * (1 - (v - geo.min) / (geo.max - geo.min));
       g.style.display = '';
       line.setAttribute('x1', x.toFixed(1)); line.setAttribute('x2', x.toFixed(1));
-      const yh = years[i].tmax == null ? null : yOf(years[i].tmax);
-      const yc = years[i].tmin == null ? null : yOf(years[i].tmin);
+      const yh = row.tmax == null ? null : yOf(row.tmax);
+      const yc = row.tmin == null ? null : yOf(row.tmin);
       dotH.style.display = yh == null ? 'none' : '';
       dotC.style.display = yc == null ? 'none' : '';
       if (yh != null) { dotH.setAttribute('cx', x.toFixed(1)); dotH.setAttribute('cy', yh.toFixed(1)); }
@@ -2809,7 +2929,7 @@ function openHistModal(kind) {
   const fromEvt = evt => {
     const r = svg.getBoundingClientRect();
     const vx = (evt.clientX - r.left) / r.width * geo.W;
-    const i = Math.max(0, Math.min(n - 1, Math.floor((vx - geo.padL) / geo.slot)));
+    const i = Math.max(0, Math.min(cols - 1, Math.floor((vx - geo.padL) / geo.slot)));
     setIdx(i);
   };
   svg.addEventListener('pointermove', fromEvt);
@@ -2819,7 +2939,7 @@ function openHistModal(kind) {
   svg.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      setIdx(Math.max(0, Math.min(n - 1, (cur < 0 ? defIdx : cur) + (e.key === 'ArrowRight' ? 1 : -1))));
+      setIdx(Math.max(0, Math.min(cols - 1, (cur < 0 ? defIdx : cur) + (e.key === 'ArrowRight' ? 1 : -1))));
     }
   });
 }
