@@ -86,11 +86,12 @@ function buildTraySnapshot() {
     tmin: Math.round(d.temperature_2m_min[0]),
     tmax: Math.round(d.temperature_2m_max[0]),
     pop: d.precipitation_probability_max ? d.precipitation_probability_max[0] : null,
-    tmCode: d.weather_code[1],
-    tmEmoji: wmoEmoji(d.weather_code[1]),
-    tmDesc: wmoText(d.weather_code[1]),
-    tmMin: Math.round(d.temperature_2m_min[1]),
-    tmMax: Math.round(d.temperature_2m_max[1]),
+    // 明天字段：daily 数组可能不足两天（与 tm2 同口径判空，缺则弹窗侧隐藏该行）
+    tmCode: d.weather_code[1] != null ? d.weather_code[1] : null,
+    tmEmoji: d.weather_code[1] != null ? wmoEmoji(d.weather_code[1]) : null,
+    tmDesc: d.weather_code[1] != null ? wmoText(d.weather_code[1]) : null,
+    tmMin: d.temperature_2m_min[1] != null ? Math.round(d.temperature_2m_min[1]) : null,
+    tmMax: d.temperature_2m_max[1] != null ? Math.round(d.temperature_2m_max[1]) : null,
     // 后天预报（数据不足 3 天时置 null，弹窗侧隐藏该行）
     tm2Emoji: d.weather_code[2] != null ? wmoEmoji(d.weather_code[2]) : null,
     tm2Desc: d.weather_code[2] != null ? wmoText(d.weather_code[2]) : null,
@@ -202,6 +203,7 @@ const I18N = {
     'aqi-modal-note': '各污染物浓度来自 CAMS 大气模型估算，为即时值；中文模式 AQI 按 HJ 633-2012 插值计算，英文模式为 US AQI。',
     'aqi-modal-close': '关闭',
     'aqi-err': '获取失败',
+    'aqi-api-err': '空气质量接口返回错误',
     'w-modal-title': '风力详情',
     'w-modal-48h': '过去 24 小时与未来 24 小时',
     'w-modal-gust': '阵风',
@@ -367,6 +369,7 @@ const I18N = {
     'aqi-modal-note': 'Concentrations are CAMS model estimates (instantaneous). Chinese mode computes AQI per HJ 633-2012; English mode shows US AQI.',
     'aqi-modal-close': 'Close',
     'aqi-err': 'Failed',
+    'aqi-api-err': 'Air quality API error',
     'w-modal-title': 'Wind Details',
     'w-modal-48h': 'Past 24 Hours & Next 24 Hours',
     'w-modal-gust': 'Gusts',
@@ -521,8 +524,38 @@ function cacheGet(key, ttl) {
     return v;
   } catch { return null; }
 }
+
+/* 城市数据缓存（weather / aqi / history 三族，按坐标分 key）只增不删，
+   localStorage 配额（通常 ~5MB）写满后 setItem 抛 QuotaExceeded——若静默吞掉，
+   此后所有缓存全部失效，每次访问都退化成首次加载（历史归档要 10-15 秒）。
+   写满时按时间戳淘汰最旧的一半城市缓存后重试；配置类 key（lang/fcMode/
+   savedPos/cityHistory/tray 快照）不在淘汰范围。 */
+const CITY_CACHE_RE = /^weather:(?:weather\d+:|aqi\d+:|history\d+:)/;
+function evictOldestCityCaches() {
+  const entries = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !CITY_CACHE_RE.test(k)) continue;
+    try {
+      const { t } = JSON.parse(localStorage.getItem(k));
+      // 解析失败的历史遗留 key（t 取 0）排最前，优先清掉
+      entries.push({ k, t: typeof t === 'number' ? t : 0 });
+    } catch { entries.push({ k, t: 0 }); }
+  }
+  if (!entries.length) return 0;
+  entries.sort((a, b) => a.t - b.t);   // 最旧在前
+  const drop = Math.max(1, Math.ceil(entries.length / 2));   // 清一半，避免贴着配额反复挤一个
+  for (let i = 0; i < drop; i++) localStorage.removeItem(entries[i].k);
+  return drop;
+}
 function cacheSet(key, v) {
-  try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch {}
+  const item = JSON.stringify({ t: Date.now(), v });
+  try { localStorage.setItem(key, item); }
+  catch {
+    if (evictOldestCityCaches() > 0) {
+      try { localStorage.setItem(key, item); } catch {}
+    }
+  }
 }
 
 /* ---------- 城市搜索（双语结果，选中后可跨语言重渲染） ----------
@@ -641,7 +674,7 @@ async function fetchChunk(lat, lon, start, end) {
     }
     throw new Error(LANG === 'zh' ? `归档接口 ${r.status}` : `Archive API ${r.status}`);  // 其他 4xx 不重试
   }
-  throw new Error('归档接口请求失败');
+  throw new Error(LANG === 'zh' ? '归档接口请求失败' : 'Archive API request failed');
 }
 
 async function loadHistoryData(lat, lon) {
@@ -712,14 +745,14 @@ async function loadHistoryData(lat, lon) {
 async function loadAQI(lat, lon) {
   const key = `${CACHE_PREFIX}aqi2:${roundCoord(lat)},${roundCoord(lon)}`;
   const cached = cacheGet(key, AQI_TTL);
-  if (cached) return cached;
+  // 结构校验：与 loadWeather 同口径——错误响应/缺 current 的旧缓存一律视为未命中
+  if (cached && cached.current) return cached;
   const params = new URLSearchParams({
     latitude: lat, longitude: lon, timezone: 'auto',
     current: 'pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,us_aqi',
   });
-  const r = await fetch(`${AQI_URL}?${params}`);
-  if (!r.ok) throw new Error(`空气质量接口 ${r.status}`);
-  const data = await r.json();
+  // 走 fetchApiJson：网络错误 / HTTP 非 2xx / {error:true} 一律抛错，不进缓存
+  const data = await fetchApiJson(`${AQI_URL}?${params}`, 'aqi-api-err');
   cacheSet(key, data);
   return data;
 }

@@ -63,7 +63,7 @@
       <div class="cell"><span class="k" data-l="空气|Air"></span><span class="v" id="aqi"></span></div>
     </div>
     <hr>
-    <div class="tm">
+    <div class="tm" id="tm-row">
       <span class="k" data-l="明日|Tomorrow"></span>
       <span class="emoji" id="tm-emoji"></span>
       <span id="tm-desc"></span>
@@ -112,9 +112,16 @@ function render(s) {
   document.getElementById('pressure').textContent = s.pressure + ' hPa';
   document.getElementById('aqi').textContent =
     s.aqi == null ? '--' : (s.aqiText ? s.aqiText + ' ' : '') + s.aqi + I18N('aqiUnit');
-  document.getElementById('tm-emoji').textContent = s.tmEmoji;
-  document.getElementById('tm-desc').textContent = s.tmDesc;
-  document.getElementById('tm-range').textContent = s.tmMin + '° ~ ' + s.tmMax + '°';
+  // 明天行：快照缺明天字段（daily 不足两天）时与后天行同口径隐藏
+  var tmRow = document.getElementById('tm-row');
+  if (s.tmDesc == null || s.tmMin == null || s.tmMax == null) {
+    tmRow.style.display = 'none';
+  } else {
+    tmRow.style.display = '';
+    document.getElementById('tm-emoji').textContent = s.tmEmoji;
+    document.getElementById('tm-desc').textContent = s.tmDesc;
+    document.getElementById('tm-range').textContent = s.tmMin + '° ~ ' + s.tmMax + '°';
+  }
   // 后天行：数据不足 3 天（tm2Desc 为空）时隐藏
   var tm2 = document.getElementById('tm2-row');
   if (s.tm2Desc == null) {
