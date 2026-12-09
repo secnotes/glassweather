@@ -25,6 +25,31 @@ jobs:
             echo "::error::Tag v$TAG does not match Cargo.toml version $CARGO_VER"; exit 1
           fi
 
+      # Cargo.toml 是版本号的唯一来源；package.json / package-lock.json 必须与它一致，
+      # 否则发版时会留下版本号不同步的文件（曾出现 package-lock.json 落后一个版本）
+      - name: Fail if package.json / package-lock.json drift from Cargo.toml
+        run: |
+          CARGO_VER=$(grep -m1 '^version' src-tauri/Cargo.toml | sed 's/version *= *"\(.*\)"/\1/')
+          for f in package.json package-lock.json; do
+            VER=$(node -p "require('./$f').version")
+            if [ "$VER" != "$CARGO_VER" ]; then
+              echo "::error::$f version $VER does not match Cargo.toml version $CARGO_VER"; exit 1
+            fi
+          done
+          LOCK_ROOT_VER=$(node -p "require('./package-lock.json').packages[''].version")
+          if [ "$LOCK_ROOT_VER" != "$CARGO_VER" ]; then
+            echo "::error::package-lock.json root package version $LOCK_ROOT_VER does not match Cargo.toml version $CARGO_VER"; exit 1
+          fi
+
+      # tauri.conf.json 不再声明 version（缺省回退到 Cargo.toml）；若被重新加回则必须一致
+      - name: Fail if tauri.conf.json declares a different version
+        run: |
+          CARGO_VER=$(grep -m1 '^version' src-tauri/Cargo.toml | sed 's/version *= *"\(.*\)"/\1/')
+          CONF_VER=$(node -p "require('./src-tauri/tauri.conf.json').version || ''")
+          if [ -n "$CONF_VER" ] && [ "$CONF_VER" != "$CARGO_VER" ]; then
+            echo "::error::tauri.conf.json version $CONF_VER does not match Cargo.toml version $CARGO_VER"; exit 1
+          fi
+
   build-windows:
     needs: check-version
     runs-on: windows-latest

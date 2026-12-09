@@ -49,7 +49,7 @@ src-tauri/          # Rust 壳层（main.rs 一个文件 + Cargo.toml + tauri.co
 1. 前置：rustup（stable-msvc）+ VS2022 Build Tools（C++ 负载）+ Node ≥18；`~/.cargo/config.toml` 已配中科大镜像
 2. `npx tauri build` —— **构建前先 `taskkill //IM glassweather.exe //F`**（应用常驻托盘会锁产物文件；NSIS 写 exe 偶发"另一个程序正在使用"是 Defender 扫描锁，等 15 秒重试即可）
 3. 产物：`bundle/msi/*.msi`、`bundle/nsis/*-setup.exe`、裸 exe `target/release/glassweather.exe`（旁需 deskband11lib.dll）
-4. **发版**：改版本号**四处**（Cargo.toml〔真相源〕/ tauri.conf.json / package.json / Cargo.lock 由 cargo build 自动更新）→ `chore: bump version to X.Y.Z` → `git tag vX.Y.Z` → push tag → CI（check-version 校验 tag↔Cargo.toml，不一致即失败）→ 草稿 Release（6 附件：msi/setup/portable zip/deb/rpm/AppImage）→ 手动替换 body（releaseBody 必须**纯 ASCII**，中文会导致 "Request body length" 错误）→ Publish
+4. **发版**：改版本号**两处**（Cargo.toml〔唯一真相源〕/ package.json；tauri.conf.json 已不声明 version（缺省回退 Cargo.toml），**勿再加回**；package-lock.json 由 `npm install --package-lock-only` 或手动同步，Cargo.lock 由 cargo build 自动更新）→ `chore: bump version to X.Y.Z` → `git tag vX.Y.Z` → push tag → CI（check-version 校验 tag↔Cargo.toml 一致，并校验 package.json / package-lock.json / tauri.conf.json 不与 Cargo.toml 漂移，任一不一致即失败）→ 草稿 Release（6 附件：msi/setup/portable zip/deb/rpm/AppImage）→ 手动替换 body（releaseBody 必须**纯 ASCII**，中文会导致 "Request body length" 错误）→ Publish
 5. 版本号语义：0.x 阶段，feat 级 → minor，fix/style 级攒批 → patch
 
 ## Commit 规范（严格执行）
