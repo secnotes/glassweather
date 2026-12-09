@@ -227,6 +227,8 @@ const I18N = {
     'h-modal-note': '湿度为 2 米高度相对湿度（Open-Meteo 模型估算）；能见度与露点同源。露点 = 空气冷却到饱和的温度：露点与气温接近时湿度高、体感闷；差值大则干燥。露点 ≥ 24 °C 闷热，≥ 20 °C 潮湿，< 10 °C 干燥。',
     'h-modal-close': '关闭',
     'weather-err': '天气数据加载失败：',
+    'weather-api-err': '天气接口返回错误',
+    'api-bad': '接口返回数据异常',
     'history-err': '历史数据加载失败：',
     'net-err': '网络错误，请检查连接',
     'ext-loading': '正在拉取过去 30 年今日历史数据，约需 10-15 秒，之后缓存 30 天…',
@@ -390,6 +392,8 @@ const I18N = {
     'h-modal-note': 'Humidity is 2 m relative humidity (Open-Meteo model estimate); visibility and dew point from the same source. Dew point = the temperature air cools to saturation: close to the air temperature means humid and muggy; a large spread means dry. Dew point ≥ 24 °C muggy, ≥ 20 °C humid, < 10 °C dry.',
     'h-modal-close': 'Close',
     'weather-err': 'Failed to load weather: ',
+    'weather-api-err': 'Weather API error',
+    'api-bad': 'API returned invalid data',
     'history-err': 'Failed to load history: ',
     'net-err': 'Network error, check connection',
     'ext-loading': 'Fetching 30-year history for this date, takes ~10-15s, then cached 30 days…',
@@ -563,10 +567,26 @@ function fullName(r, lang) {
 }
 
 /* ---------- 实时天气 + 7 天预报 ---------- */
+/* 接口请求 + 校验：网络错误 / HTTP 非 2xx / Open-Meteo 的 {error:true} 一律抛错，
+   保证调用方拿到的一定是有效数据（曾把错误响应原样写进缓存并缓存 10 分钟） */
+async function fetchApiJson(url, errKey) {
+  let r;
+  try { r = await fetch(url); }
+  catch { throw new Error(t('net-err')); }
+  if (!r.ok) throw new Error(`${t(errKey)} (${r.status})`);
+  let data;
+  try { data = await r.json(); }
+  catch { throw new Error(t('api-bad')); }
+  if (!data || typeof data !== 'object' || data.error) {
+    throw new Error(data && data.reason ? String(data.reason) : t('api-bad'));
+  }
+  return data;
+}
 async function loadWeather(lat, lon) {
   const key = `${CACHE_PREFIX}weather6:${roundCoord(lat)},${roundCoord(lon)}`;   // v6: hourly 再增湿度/能见度/露点（湿度详情卡用）
   const cached = cacheGet(key, FORECAST_TTL);
-  if (cached) return cached;
+  // 结构校验：旧版本可能已把错误响应写进缓存（无 daily），视为未命中重新拉取
+  if (cached && cached.daily && cached.current) return cached;
   const params = new URLSearchParams({
     latitude: lat, longitude: lon, timezone: 'auto', forecast_days: '7',
     past_hours: '24',
@@ -574,7 +594,7 @@ async function loadWeather(lat, lon) {
     hourly: 'surface_pressure,uv_index,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,visibility,dew_point_2m',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max',
   });
-  const data = await fetch(`${FORECAST_URL}?${params}`).then(r => r.json());
+  const data = await fetchApiJson(`${FORECAST_URL}?${params}`, 'weather-api-err');
   cacheSet(key, data);
   return data;
 }
@@ -3105,7 +3125,13 @@ let lastCtx = {
 };
 function cityLabel() { return LANG === 'zh' ? lastCtx.zhName : lastCtx.enName; }
 
+/* selectCity 代际：每次切换城市 +1。历史归档要拉约 10 秒，期间用户再切城市时，
+   旧城市的迟到响应若照常渲染，会盖到新城市标题下（新区块渲染的是旧城市的极值）；
+   各 await 之后校验代际，不一致即丢弃 */
+let cityGen = 0;
+
 async function selectCity(lat, lon, zhName, enName) {
+  const gen = ++cityGen;
   lastCtx = {
     lat, lon,
     zhName: zhName || lastCtx.zhName, enName: enName || zhName || lastCtx.enName,
@@ -3120,7 +3146,11 @@ async function selectCity(lat, lon, zhName, enName) {
   // 天气 / 历史 / 空气质量并行拉取（历史是慢的那个，约 10 秒）
   const weatherP = loadWeather(lat, lon);
   const historyP = loadHistoryData(lat, lon);
-  const aqiP = loadAQI(lat, lon).then(d => { lastCtx.aqi = d; renderAQI(d); syncTrayWeather(); }).catch(e => {
+  const aqiP = loadAQI(lat, lon).then(d => {
+    if (gen !== cityGen) return;   // 期间已切到别的城市：丢弃
+    lastCtx.aqi = d; renderAQI(d); syncTrayWeather();
+  }).catch(e => {
+    if (gen !== cityGen) return;
     setText('d-aqi', '--');
     setText('d-aqi-level', t('aqi-err'));
   });
@@ -3129,22 +3159,26 @@ async function selectCity(lat, lon, zhName, enName) {
   let todayMMdd = fmtDate(new Date()).slice(5, 10); // 兜底：浏览器本地今天
   try {
     const data = await weatherP;
+    if (gen !== cityGen) return;
     lastCtx.weather = data;
     if (data && data.daily && data.daily.time[0]) {
       todayMMdd = data.daily.time[0].slice(5, 10);
     }
     renderWeather(data, cityLabel());
   } catch (e) {
+    if (gen !== cityGen) return;
     showToast(t('weather-err') + e.message);
   }
 
   try {
     const hist = await historyP;
+    if (gen !== cityGen) return;
     const extremes = computeExtremes(hist, todayMMdd, lat);
     lastCtx.extremes = extremes;
     lastCtx.hist = hist;
     renderExtremes(extremes, cityLabel());
   } catch (e) {
+    if (gen !== cityGen) return;
     showExtremesError(t('history-err') + e.message);
   }
 }
@@ -3174,21 +3208,25 @@ async function refreshWeatherSilently() {
   if (refreshing || !lastCtx.weather) return;
   refreshing = true;
   const { lat, lon } = lastCtx;
+  // 整体 try/finally 复位：刷新期间换了城市时中途 return，若不复位 refreshing，
+  // 此后定时器/可见性触发的刷新全部被挡掉，托盘与任务栏天气永久停在旧快照
   try {
-    const w = await loadWeather(lat, lon);
-    if (lastCtx.lat !== lat || lastCtx.lon !== lon) return; // 期间用户换了城市
-    lastCtx.weather = w;
-    renderWeather(w, cityLabel());
-    syncTrayWeather();
-  } catch { /* 静默失败：保留旧数据 */ }
-  try {
-    const a = await loadAQI(lat, lon);
+    try {
+      const w = await loadWeather(lat, lon);
+      if (lastCtx.lat !== lat || lastCtx.lon !== lon) return; // 期间用户换了城市
+      lastCtx.weather = w;
+      renderWeather(w, cityLabel());
+      syncTrayWeather();
+    } catch { /* 静默失败：保留旧数据 */ }
     if (lastCtx.lat !== lat || lastCtx.lon !== lon) return;
-    lastCtx.aqi = a;
-    renderAQI(a);
-    syncTrayWeather();
-  } catch { setText('d-aqi', '--'); }
-  refreshing = false;
+    try {
+      const a = await loadAQI(lat, lon);
+      if (lastCtx.lat !== lat || lastCtx.lon !== lon) return;   // 请求期间换了城市
+      lastCtx.aqi = a;
+      renderAQI(a);
+      syncTrayWeather();
+    } catch { setText('d-aqi', '--'); }
+  } finally { refreshing = false; }
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -3217,12 +3255,14 @@ document.querySelectorAll('#lang-switch button').forEach(b => {
 
 /* ---------- 搜索框交互 ---------- */
 let searchTimer;
+let searchSeq = 0;   // 搜索序号：防抖只拦得住未发出的请求，已发出的迟到响应靠序号丢弃
 const searchInput = document.getElementById('search');
 const suggBox = document.getElementById('suggestions');
 
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
   const q = searchInput.value.trim();
+  const seq = ++searchSeq;
   if (!q) { suggBox.hidden = true; return; }
   searchTimer = setTimeout(async () => {
     try {
@@ -3233,14 +3273,17 @@ searchInput.addEventListener('input', () => {
         await loadCityZh();
         const local = searchCityLocal(q);
         if (local.length) {
+          // 期间输入已变：旧关键词的结果会盖掉新结果，丢弃
+          if (seq !== searchSeq) return;
           renderSuggestions({ zh: local, en: [] });
           return;
         }
       }
       // 英文/拼音输入或本地未命中：双语并行远程搜索
       const [zh, en] = await Promise.all([searchCity(q, 'zh'), searchCity(q, 'en')]);
+      if (seq !== searchSeq) return;
       renderSuggestions({ zh, en });
-    } catch { suggBox.hidden = true; }
+    } catch { if (seq === searchSeq) suggBox.hidden = true; }
   }, 300);
 });
 
